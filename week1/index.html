@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human pen plotter · Creative Coding</title>
+<style>
+:root{--ink:#172a31;--muted:#50656e;--blue:#204fc0;--light:#edf3ff;--sheet:#faf9f5;--edge:#cdd7d9;--orange:#b94a13;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{background:var(--sheet);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0}
+main{width:min(1190px,92%);margin:auto;padding:34px 0 64px}button,input,textarea,select{font:inherit;color:inherit}
+button,summary,.toggle{cursor:pointer}button{display:inline-flex;justify-content:center;align-items:center;gap:7px;line-height:1.25;background:white;border:1px solid #b8c7cc;border-radius:6px;min-height:38px;padding:9px 14px;font-size:14px;font-weight:620}
+button:hover:enabled{color:var(--blue);border-color:var(--blue);background:#f2f6ff}button.main{background:var(--blue);border-color:var(--blue);color:white;padding:12px 18px}
+button.main:hover:enabled{background:#12388f;color:white}button:disabled{opacity:.45;cursor:default}button.link{color:var(--blue);border:none;background:transparent;padding:6px 0}
+:focus-visible{outline:3px solid #739cff;outline-offset:3px}input:not([type=checkbox],[type=range]),textarea,select{display:block;background:white;border:1px solid #b9c9cf;border-radius:5px;padding:9px;width:100%;margin-top:5px;min-width:0;font-size:16px;font-weight:400}
+textarea{resize:vertical;line-height:1.45}input[type=checkbox],input[type=range]{accent-color:var(--blue)}input[type=checkbox]{width:16px;height:16px;margin:0}
+label{display:block;font-size:14px;font-weight:620}label.toggle{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.038em;line-height:1.1}h1{font-size:clamp(46px,6.1vw,78px)}em{color:var(--blue)}
+h2{font-size:clamp(32px,3.4vw,46px)}h3{font-size:clamp(26px,2.4vw,32px)}p{max-width:78ch}h2+p,h3+p{margin-top:10px}
+.small,small,figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.eyebrow,code,.mono,.readout{font:600 14px/1.4 var(--mono);font-variant-numeric:tabular-nums}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.095em;color:var(--blue)}
+.intro{font-size:18px;color:var(--muted);margin:10px 0 12px}.bar,.row,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread{justify-content:space-between}.bar{gap:15px}.stack{display:grid;gap:15px;align-content:start;min-width:0}
+.two,.three,.layout,.split{display:grid;gap:20px;align-items:start}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.layout{grid-template-columns: minmax(0,2.2fr) minmax(270px,1fr);gap:30px}.split{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:28px}
+.gap{margin-top:18px}.top{margin-top:27px}.rule{border-top:1px solid var(--edge);padding-top:23px;margin-top:26px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #bbcace;margin:12px 0 28px;background:var(--sheet)}
+nav button{background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;justify-content:start;gap:13px;padding:16px 12px;font-size:16px}
+nav button[aria-current=step]{color:var(--blue);border-color:var(--blue)}nav small{margin-left:auto;font-weight:400;font-size:13px}nav button:disabled{opacity:.65}
+#status{font-size:13px;color:#49675e}#status:before{content:'●';margin-right:6px;color:#40856d}#status.warn:before{color:var(--orange)}
+.box{background:#fff;border:1px solid var(--edge);padding:19px;border-radius:9px}.hint{background:var(--light);border-left:3px solid var(--blue);padding:15px 17px;font-size:15px}.warn{color:#983c0f!important}
+.board{border:1px solid #bfced5;border-radius:7px;background:white;min-width:0;overflow:hidden}
+svg{display:block;width:100%;height:auto}svg.play{cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none}svg:focus-visible{outline-offset:-4px}
+.toolbar{padding:11px 13px;border-bottom:1px solid #d7e0e4;background:#fbfcfd;gap:10px}.toolbar button,.mini{font-size:13px;padding:7px 10px;min-height:34px}
+.readout{color:var(--blue);padding:4px 6px}figcaption{margin-top:8px}
+.strip{background:#f2f6fb;padding:12px 15px;border-top:1px solid #d7e0e4;font-size:14px}.strip strong{color:var(--blue)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:14px}.nums label{font-size:13px}.eyebrow+ h2{margin-top:7px}
+details{border-top:1px solid var(--edge);padding-top:12px}summary{color:var(--blue);font-size:14px;font-weight:650}details[open]>summary{margin-bottom:12px}
+.entry input[type=number]{max-width:95px;margin:0;padding:6px;font:15px var(--mono)}.entry label{display:flex;gap:6px;align-items:center}
+.reference{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;font-size:14px}.reference code{color:var(--blue);white-space:nowrap}
+.editor{display:flex;border-radius:6px;border:1px solid #bdcdd8;background:#fff;overflow:hidden;min-width:0}
+.editor pre,.editor textarea{font:16px/1.65 var(--mono);border:none;margin:0;padding:12px 14px;white-space:pre;overflow-wrap:normal;border-radius:0}
+.editor pre{background:#eef3f9;text-align:right;color:#526885;overflow:hidden;user-select:none;flex:none}
+.editor textarea{flex:1;min-width:0;resize:none;overflow:auto;color:#163464}.editor:focus-within{outline:2px solid #739cff}.editor textarea:focus{outline:none}
+.feedback{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#28614c}.feedback:empty{display:none}
+#steps{max-height:350px;overflow:auto;list-style:none;margin:0;padding:0;background:white;border:1px solid var(--edge);border-radius:7px}
+#steps li{padding:9px 11px;display:grid;grid-template-columns:2.6ch 1fr auto;gap:10px;border-bottom:1px solid #e3e9eb;font:15px/1.4 var(--mono);overflow-wrap:anywhere}
+#steps li:last-child{border:none}#steps .past{color:var(--muted);background:#f8fafb}#steps .now{background:var(--light);color:var(--blue);box-shadow:inset 3px 0 var(--blue);font-weight:bold}
+#steps small{font:12px var(--mono);align-self:center}#steps li span:first-child{color:#627488}
+#instruction{font-size:clamp(20px,2vw,28px);color:var(--blue);overflow-wrap:anywhere}#machine{background:#142f51;color:white;padding:13px 16px;font:600 15px var(--mono);line-height:1.4}
+#machine span{color:#bad6f9}#machine b{font-weight:600}#machine+div{border-top:0}#actionTools button{flex:1}
+.pass{max-width:660px;margin:32px auto;padding:clamp(20px,4vw,50px);border-block:1px solid var(--edge)}.pass h2{margin-bottom:10px}.pass button{width:100%}
+.tag{font:600 13px var(--mono);color:var(--blue)}.key{display:inline-block;width:21px;border-top:3px solid var(--ink)}.blue{border-color:var(--blue)}.orange{border-color:var(--orange)}.dash{border-color:#778996;border-top-style:dashed}
+.range{width:100%;margin:0}#review figure{min-width:0}#review .board{margin-top:10px}#analysisList{font-size:14px;overflow-wrap:anywhere;max-height:280px;overflow:auto}
+#analysisList div{padding:8px 0;border-bottom:1px solid var(--edge)}
+#message{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:white;background:#112945;border-radius:6px;box-shadow:0 4px 15px #1232;padding:14px 18px;width:max-content;max-width:94%;pointer-events:none;z-index:12}
+#message:empty,[hidden],#paper{display:none!important}
+@media(max-width:950px){.layout,.split{grid-template-columns:1fr;gap:20px}.layout aside{grid-template-columns:1fr 1fr;align-items:start}.layout aside>*:last-child{grid-column:1/-1}nav small{display:none}.three{gap:12px}.exec .stepsWrap{order:2}#steps{max-height:205px}.exec .stepsWrap .hint{display:none}}
+@media(max-width:690px){body{font-size:15px}main{padding-top:20px;width:93%}nav button{display:grid;gap:3px;font-size:14px;padding:11px 4px;text-align:left}nav{margin:9px 0 20px}.two,.three,.layout aside{grid-template-columns:1fr}.intro{font-size:16px}.box{padding:13px}.bar{gap:10px}.toolbar{padding:9px;gap:5px}.strip{padding:10px}.toolbar button,.mini{font-size:12px}.entry input[type=number]{max-width:67px}#status{font-size:12px}.row button{padding:9px 11px}.pass{margin-top:5px;padding:24px 4px}#machine{font-size:13px;padding:12px}.board svg text{font-weight:550}.mono{font-size:13px}#instruction{font-size:19px}}
+@page{size:A4;margin:13mm}
+@media print{
+body{background:white;font:10pt/1.34 system-ui;color:#142c33}main,#message{display:none!important}#paper{display:block!important}
+#paper section+section{break-before:page}#paper section>header{display:flex;justify-content:space-between;gap:8mm;border-bottom:1px solid #99aeb9;padding-bottom:2mm;margin-bottom:4mm;font:9pt var(--mono);overflow-wrap:anywhere}
+#paper h2{font-size:23pt;margin-bottom:4mm}#paper h3{font-size:15pt;margin:4mm 0 2mm;break-after:avoid}
+#paper svg{max-height:85mm}#paper .pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;break-inside:avoid}#paper .pair svg{max-height:61mm}
+#paper .block{margin:2mm 0;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}#paper b{color:#173e8f}#paper figure{break-inside:avoid}#paper figcaption{font-size:9pt;margin:1mm 0 0}
+#paper .program{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,1fr);font:9pt/1.35 var(--mono);gap:0 5mm;margin:2mm 0;overflow-wrap:anywhere}
+#paper .program div{white-space:pre-wrap;break-inside:avoid}#paper .program span{color:#556f8b}
+#paper .big{break-inside:auto}#paper .short svg{max-height:56mm}#paper .details{font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header id="heading">
+<h1>Human <em>pen plotter</em></h1>
+<p class="intro">Can a partner reproduce your drawing using only your instructions?</p>
+</header>
+<div class="spread"><button class="link" id="fileToggle" aria-expanded="false" aria-controls="files">Student details and drafts ▾</button><span id="status" role="status"></span></div>
+<div id="files" class="box stack" hidden>
+<div id="ident" class="three"></div>
+<div class="row"><button id="backup">Save draft</button><button id="load">Load draft</button><input type="file" id="import" hidden accept=".json,application/json"><button id="reset">Clear local work</button></div>
+<p class="small">Drafts stay in this browser. Save a JSON file to continue on another device. On a shared computer, clear your work after exporting. Nothing is submitted automatically.</p>
+</div>
+<nav id="nav" aria-label="Workshop activities"></nav>
+<section id="design" class="stage">
+<div class="layout">
+<div class="stack">
+<div><h2>Design a shape</h2>
+<p>Use <strong>4–8 straight segments</strong>. Place each endpoint on a grid intersection. Your shape may be open or closed, with one stroke or several.</p></div>
+<div class="board">
+<div class="spread toolbar"><div class="row"><button id="newStroke">New stroke</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="clear">Clear</button></div><label class="toggle"><input type="checkbox" id="coords"> Show coordinates</label></div>
+<div id="sketch"></div>
+<div class="spread strip"><span id="tip"></span><span id="cursor" class="readout">X — &nbsp; Y —</span></div>
+</div>
+<details id="drawEntry"><summary>Enter a point with the keyboard</summary></details>
+</div>
+<aside class="stack">
+<div class="stack"><div class="eyebrow">01 / Designer</div><div id="who"></div>
+<div class="hint"><strong>How to draw</strong><p class="gap" style="margin-top:6px">Click to place the first point. Click again to draw a line. Choose <b>New stroke</b> to lift your pen before starting elsewhere.</p></div></div>
+<div class="stack"><h3>Read your drawing</h3><p class="small">Each straight line is a segment. A stroke continues until you lift the pen.</p><div id="counts" class="nums"></div>
+<div class="feedback" id="checkDesign" role="status"></div></div>
+<div class="stack"><button class="main" id="toCode">Encode my drawing →</button><small>Next, write one instruction for each action.</small></div>
+</aside>
+</div>
+</section>
+<section id="encode" class="stage" hidden>
+<h2>Encode your drawing</h2><p>Write one instruction per line. Your partner will see only these instructions. Start at <strong>(0, 0)</strong> with the pen up. Use absolute coordinates and finish with the pen up.</p>
+<div class="split gap">
+<div class="stack">
+<div class="board"><div class="toolbar spread"><strong>Original drawing</strong><label class="toggle"><input id="showA" type="checkbox" checked> Show coordinates</label></div><div id="original"></div></div>
+<div class="reference"><code>PU</code><span>Lift the pen. The next moves leave no marks.</span><code>PD</code><span>Lower the pen. The next moves draw lines.</span><code>GO X10 Y15</code><span>Move to (10, 15). Keep the current pen state.</span></div>
+<p class="small">These are simplified classroom commands. Use them for the human plotter only.</p>
+<details><summary>Try the triangle example · 3 segments</summary>
+<div class="two"><div id="example"></div><div class="stack"><div id="exampleLines"></div><div class="row"><button id="exReset">Reset</button><button id="exNext">Next step →</button></div><div class="small" id="exInfo"></div></div></div></details>
+</div>
+<div class="stack">
+<div class="spread"><strong>My instructions</strong><span id="total" class="tag"></span></div>
+<div id="edit"></div>
+<div class="spread"><button id="syntax">Check syntax</button><button id="txt">Download TXT</button></div>
+<div class="feedback" role="status" id="syntaxInfo"></div>
+<div class="small">Enter creates a line. Delete or backspace removes it. Blank lines are ignored. Syntax checks only the command format and coordinate range.</div>
+<div class="stack" id="moveCounts"></div>
+<button id="handoff" class="main">Finish encoding and exchange →</button>
+<button class="link" id="backDesign">← Edit drawing</button>
+</div></div></section>
+<section id="execute" class="stage" hidden>
+<div class="pass stack" id="exchange"><span class="eyebrow">03 / Device exchange</span><h2>Pass the device to your partner</h2><p>The drawing is hidden. Exchange devices now. Enter your name on your partner’s device and follow their instructions without asking for clues.</p>
+<div id="partner"></div><button id="begin" class="main">I’m the partner. Begin execution →</button><button class="link" id="cancel">Designer · Return to editing</button></div>
+<div id="executeWork" hidden><h2>Become the plotter</h2><p>Perform one action per instruction. Use <b>Pen up</b>, <b>Pen down</b> or click a grid point to move. The next instruction appears after each action. Flag any instruction you cannot execute.</p>
+<div class="split exec gap">
+<div class="stack">
+<div class="board">
+<div id="machine" class="spread"></div>
+<div class="spread toolbar"><span id="instruction" class="mono" aria-live="polite"></span><span id="stepNo" class="tag"></span></div>
+<div id="plot"></div>
+<div class="spread strip"><span id="actionHint">Click a point to move.</span><span class="readout" id="pointer">X — &nbsp; Y —</span></div>
+</div>
+<div class="row" id="actionTools"><button id="up">↑ Pen up</button><button id="down">↓ Pen down</button><button id="flag">Flag &amp; skip</button></div>
+<div class="spread"><div class="row"><button id="stepBack">Undo action</button><button id="stepForward">Redo</button></div><span class="small" id="last"></span></div>
+<details id="moveEntry"><summary>Move using the keyboard</summary></details>
+</div>
+<div class="stack stepsWrap">
+<div class="spread"><strong>Instructions</strong><span class="tag" id="progress"></span></div>
+<ol id="steps" aria-label="Instructions and partner actions"></ol>
+<div class="hint">The pen stays up or down until you change it. Each action advances the list, even if it differs from the instruction.</div>
+<div id="notes"></div><button id="finish" class="main">Finish and return device →</button>
+</div></div></div>
+<div class="pass stack" id="return" hidden><span class="eyebrow">Execution recorded</span><h2>Return the device to the designer</h2><p>The designer can now compare the intended drawing, the instructions and the partner’s execution.</p><button id="reveal" class="main">I’m the designer. Reveal the drawings →</button></div>
+</section>
+<section id="review" class="stage" hidden>
+<h2>Compare and debug</h2><p>Compare A with B to check your instructions. Compare B with C to see how your partner interpreted them. Identical drawings can have different movement sequences.</p>
+<div class="three top" id="triptych"></div>
+<div class="two rule">
+<div class="stack"><h3>Overlay the drawings</h3>
+<div class="bar" id="layers"><label class="toggle"><input type="checkbox" checked id="layerA"><i class="key"></i>A</label><label class="toggle"><input type="checkbox" checked id="layerB"><i class="key blue"></i>B</label><label class="toggle"><input type="checkbox" checked id="layerC"><i class="key orange"></i>C</label><label class="toggle"><input type="checkbox" id="travel"><i class="key dash"></i>Pen-up moves</label></div>
+<div class="board" id="overlay"></div><p class="small">A is the widest line. Switch layers on and off to inspect overlapping paths.</p></div>
+<div class="stack"><h3>Replay the program</h3>
+<div class="spread"><strong id="replayCmd" class="mono"></strong><span id="state" class="tag"></span></div>
+<div class="board" id="player"></div><input class="range" type="range" id="timeline" min="0" value="0" aria-label="Replay step">
+<div class="row"><button id="restart">Reset</button><button id="prev">← Previous</button><button id="next">Next step →</button></div>
+</div></div>
+<div class="two rule">
+<div class="stack"><h3>Trace the instructions</h3><div id="partnerNotes" class="hint"></div><div id="analysisList"></div><p class="small">A flagged step leaves the pen unchanged. Compare the actions with the replay to see where the paths diverge.</p><button id="originalTxt">Original instructions · TXT</button></div>
+<div id="debug" class="stack"></div></div>
+<div class="two rule">
+<div class="stack"><h3>Revise your program</h3><p>Keep the original for comparison. Change the instructions below and run them again, or test a shorter route.</p><div id="revEditor"></div>
+<div class="row"><button id="run" class="main">Run revised program</button><button id="revTxt">Revised TXT</button></div><div id="revMsg" class="feedback" role="status"></div></div>
+<div class="stack"><h3>Revised drawing</h3><div class="board" id="revised"></div><p class="small" id="stats"></p></div>
+</div>
+<div class="rule stack"><h3>Reflect on your instructions</h3><div id="reflect" class="stack"></div></div>
+<div class="rule stack"><h3>Submit your work</h3><p>Choose <b>Print / Save PDF</b> and save the complete worksheet as a PDF. Upload it to Canvas. Keep a draft if you need to edit it later.</p>
+<div class="row"><button id="pdf" class="main">Print / Save PDF</button><button id="saveEnd">Save draft</button><button id="png">Download design PNG</button></div>
+<p class="small">For the clearest printout, select A4 portrait and turn off browser headers and footers.</p>
+<details><summary>From classroom instructions to machine G-code</summary><p>In absolute mode (<code>G90</code>), a move such as <code>G1 X10 Y15</code> targets a position. The pen mechanism determines how to lift or lower the pen. Check the machine-specific instructions in the next workshop. The TXT download is for this exercise only.</p></details></div>
+</section>
+</main>
+<div id="paper"></div><div id="message" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), txt=(id,t)=>$(id).textContent=t, hide=(id,b)=>$(id).hidden=b;
+function el(parent,tag,t='',cl=''){let x=document.createElement(tag);if(cl)x.className=cl;x.textContent=t;(typeof parent==='string'?$(parent):parent).append(x);return x}
+const fmt=n=>String(n).padStart(2,'0'), pos=p=>'('+p.join(', ')+')', same=(a,b)=>a[0]===b[0]&&a[1]===b[1], xy=p=>'X'+p[0]+' Y'+p[1];
+let timeout;function note(s){clearTimeout(timeout);txt('message',s);timeout=setTimeout(()=>txt('message',''),3400)}
+function feedback(id,s='',bad=false){txt(id,s);$(id).classList.toggle('warn',bad)}
+const key='human-plotter:1:'+location.pathname, version='SM2715.plotter.1', fields={}, black='#142a33',blue='#204fc0',orange='#bf4b13';
+const date=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+function blank(){return {version,phase:0,points:[],actions:[],text:{date},lastRun:null,coords:false,showA:true}}
+let d=blank(),future=[],redoActions=[],replay=0,ex=0;
+const v=id=>(d.text[id]||'').trim(),lines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),program=()=>lines(v('code'));
+function store(){try{localStorage.setItem(key,JSON.stringify(d));feedback('status','Saved in this browser')}catch{feedback('status','Local saving unavailable. Save a draft.',true)}}
+function field(parent,id,title,type='text',hint=''){
+ let label=el(parent,'label',title),f=el(label,type==='area'?'textarea':'input');if(type==='area')f.rows=2;else f.type=type;
+ f.id=id;f.autocomplete='off';f.placeholder=hint;f.maxLength=type==='area'?3000:100;fields[id]=f;
+ if(type==='number'){f.min=0;f.max=40;f.step=1}
+ f.oninput=()=>{d.text[id]=f.value;store();if(['segments','strokes'].includes(id))feedback('checkDesign')};return f}
+field('who','designer','Designed by','text','Your name');
+field('ident','name','Designer’s name');field('ident','group','Studio group');field('ident','date','Date','date');
+for(let [a,b] of [['designer','name'],['name','designer']])$(a).oninput=()=>{d.text.name=d.text.designer=$(b).value=$(a).value;store()};
+field('counts','segments','Segments','number');field('counts','strokes','Strokes','number');
+field('moveCounts','instructions','How many instructions did you write?','number');
+let mov=el('moveCounts','div','','nums');field(mov,'penUp','Moves with pen up','number');field(mov,'penDown','Moves with pen down','number');
+field('partner','executor','Executed by','text','Partner’s name');
+field('notes','unclear','Which steps were unclear? Explain why.','area','Include the step number, or write “None”.');
+for(let [id,q] of [['first','Which step first produced an unexpected result, if any?'],['expect','What did you expect?'],['actual','What happened?'],['cause','Did the difference arise during encoding or execution? What evidence supports your answer?'],['fix','How would you correct it or improve the route?']])field('debug',id,q,'area');
+for(let [id,q] of [['different','Can different instructions produce the same drawing? Give an example.'],['shorter','Could you reduce pen-up movements without changing the drawing? Explain.'],['machineNeeds','What information does a drawing machine need that a human might take for granted?']])field('reflect',id,q,'area');
+function editor(parent,id,label){
+ let div=el(parent,'div','','editor'),n=el(div,'pre'),f=el(div,'textarea');n.setAttribute('aria-hidden','true');f.id=id;fields[id]=f;f.spellcheck=false;f.setAttribute('aria-label',label);f.wrap='off';f.autocapitalize='characters';f.autocomplete='off';f.maxLength=4000;f.placeholder='One command per line';div.style.height=(id==='code'?285:244)+'px';
+ f.sync=()=>{let total=0;n.textContent=f.value.split('\n').map(l=>l.trim()?fmt(++total):' ·').join('\n');n.scrollTop=f.scrollTop;if(id==='code')txt('total',total+' / 40')};
+ f.onscroll=()=>n.scrollTop=f.scrollTop;f.oninput=()=>{d.text[id]=f.value;f.sync();if(id==='code')feedback('syntaxInfo');else revisionView();store()}}
+editor('edit','code','Original program');editor('revEditor','revision','Revised program');
+function sync(){for(let [k,f] of Object.entries(fields)){f.value=d.text[k]||'';if(f.sync)f.sync()}$('coords').checked=d.coords;$('showA').checked=d.showA}
+function download(blob,name){let a=el(document.body,'a');a.href=URL.createObjectURL(blob);a.download=name;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+function fname(s){return 'Human-plotter_'+(v('designer').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,45)||'student')+'_'+s}
+function saveDraft(){download(new Blob([JSON.stringify(d)],{type:'application/json'}),fname('draft.json'))}
+$('backup').onclick=$('saveEnd').onclick=saveDraft;
+function saveText(k){if(!v(k))return note('Write your instructions first.');download(new Blob([lines(v(k)).join('\n')+'\n'],{type:'text/plain;charset=utf-8'}),fname(k==='code'?'original.txt':'revision.txt'))}
+$('txt').onclick=$('originalTxt').onclick=()=>saveText('code');$('revTxt').onclick=()=>saveText('revision');
+function files(open){hide('files',!open);$('fileToggle').setAttribute('aria-expanded',String(open));txt('fileToggle',d.phase>=2&&d.phase<=4?'Draft options '+(open?'▴':'▾'):'Student details and drafts '+(open?'▴':'▾'))}
+$('fileToggle').onclick=()=>files($('files').hidden);
+const navNames=['Design','Encode','Execute','Compare'],stages=['design','encode','execute','review'];
+navNames.forEach((label,i)=>{let b=el('nav','button');el(b,'span',fmt(i+1),'mono');el(b,'span',label);el(b,'small',[10,10,15,10][i]+' min');b.onclick=()=>{if(d.phase===0&&i===1)toEncode();if(d.phase===1&&i===0)go(0)}});
+function render(scroll=false){
+ let p=d.phase,i=p<2?p:p<5?2:3,blind=i===2;
+ files(false);hide('ident',blind);hide('heading',blind);
+ stages.forEach((s,j)=>{hide(s,i!==j);let b=$('nav').children[j];b.setAttribute('aria-current',i===j?'step':'false');b.disabled=(p>1||j>1)&&i!==j});
+ hide('exchange',p!==2);hide('executeWork',p!==3);hide('return',p!==4);
+ if(p===0)drawDesign();if(p===1){drawOriginal();$('code').sync()}
+ if(blind){$('original').replaceChildren();$('sketch').replaceChildren()}
+ if(p===3)executeView();if(p===5)review();
+ if(scroll)window.scrollTo(0,0)}
+function go(n){d.phase=n;store();render(true)}
+const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=(i?25:40));
+function parse(s){
+ const t=s.trim().toUpperCase();if(t==='PU'||t==='PD')return t;
+ let m=/^GO\s+X(\d+)\s+Y(\d+)$/.exec(t);
+ if(!m)return null;let p=[Number(m[1]),Number(m[2])];return validPoint(p)?p:null}
+function simulate(list){
+ let p=[0,0],down=false,ink=[],travel=[],moves=0,upMoves=0;
+ for(let s of list){let op=parse(s);if(op==='PU')down=false;else if(op==='PD')down=true;else if(op){moves++;if(!down)upMoves++;if(!same(p,op))(down?ink:travel).push([p,op]);p=op}}
+ return {p,down,ink,travel,moves,upMoves}}
+function issues(a){
+ let out=[];if(!a.length||a.length>40)out.push('Write 1–40 instructions.');
+ a.forEach((s,i)=>{if(!parse(s))out.push('Step '+(i+1)+' · '+(/^GO\s+X-?\d+\s+Y-?\d+$/i.test(s)?'Use X from 0 to 40 and Y from 0 to 25.':'Use PU, PD or GO X10 Y15 with whole numbers.'))});return out}
+function syntax(a,id){let errors=issues(a);feedback(id,errors.length?errors.slice(0,6).join('\n'):'Syntax checked. All commands are in range.',!!errors.length);return !errors.length}
+$('syntax').onclick=()=>syntax(program(),'syntaxInfo');
+function geometry(){
+ let ink=[],travel=[],prev=[0,0],strokes=0,start=true,pts=[];
+ for(let a of d.points){if(!a){start=true;continue}pts.push(a);if(start){if(!same(prev,a))travel.push([prev,a]);strokes++}else ink.push([prev,a]);start=false;prev=a}
+ return {ink,travel,strokes,pts,start,prev}}
+const X=x=>52+20*x,Y=y=>530-20*y, coord=p=>[X(p[0]),Y(p[1])];
+function path(segments){return segments.map(([a,b])=>'M'+coord(a).join(' ')+'L'+coord(b).join(' ')).join(' ')}
+function line(segments,color,width=4,dash=false){return '<path d="'+path(segments)+'" stroke="'+color+'" stroke-width="'+width+'" '+(dash?'stroke-dasharray="8 7" ':'')+'stroke-linejoin="round" stroke-linecap="round" fill="none"/>'}
+function dot(p,r,color){return '<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+r+'" fill="'+color+'"/>'}
+function grid(){
+ let minor='',major='',labels='';
+ for(let x=0;x<=40;x++){let s='M'+X(x)+' 30v500';if(x%5)minor+=s;else{major+=s;labels+='<text x="'+X(x)+'" y="558">'+x+'</text>'}}
+ for(let y=0;y<=25;y++){let s='M52 '+Y(y)+'h800';if(y%5)minor+=s;else{major+=s;if(y)labels+='<text x="29" y="'+(Y(y)+6)+'">'+y+'</text>'}}
+ return '<rect width="900" height="578" fill="white"/><path stroke="#d4eaf6" d="'+minor+'"/><path stroke="#9fcbe6" stroke-width="1.65" d="'+major+'"/><path stroke="#607e8d" stroke-width="2.3" fill="none" d="M52 20V530H865"/><g font-family="Arial,sans-serif" font-size="19" fill="#425f71" text-anchor="middle">'+labels+'<text x="51" y="18">Y</text><text x="879" y="536">X</text></g>'}
+const base=grid();
+function board(id,layers=[],opt={}){
+ let content=base;
+ if(opt.travel)for(let l of layers)content+=line(l[0].travel,'#7a8d99',3,true);
+ for(let [g,col,w] of layers)content+=line(g.ink,col,w||4.8);
+ if(opt.vertices){let seen=new Set(),used=[];
+ for(let p of opt.vertices){let key=p.join(',');if(seen.has(key))continue;seen.add(key);content+=dot(p,5,black);
+ if(opt.labels){let [x,y]=coord(p),s=pos(p);let left=Math.min(784,Math.max(55,x+10)),top=y>498?y-28:y+9;
+ let best=null;for(let dy of [-32,10,-60,38,-88,66])for(let dx of [10,-91,-40]){let a=x+dx,b=y+dy;if(a<48||a>800||b<1||b>511||used.some(([u,v])=>Math.abs(u-a)<88&&Math.abs(v-b)<25))continue;
+ if(!best)best=[a,b]}if(best)[left,top]=best;used.push([left,top]);
+ content+='<rect x="'+left+'" y="'+top+'" rx="4" width="84" height="24" fill="#e7f0ff" fill-opacity=".96"/><text x="'+(left+42)+'" y="'+(top+17)+'" fill="#123e9f" font-size="17" font-family="monospace" text-anchor="middle">'+s+'</text>'}}}
+ if(opt.pen){content+=dot(opt.pen,11,'#fff')+dot(opt.pen,9,blue)+dot(opt.pen,5,opt.down?blue:'#fff')}
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 578" role="img" aria-label="'+(opt.label||'Coordinate grid, X zero to forty, Y zero to twenty-five')+'" '+(opt.click?'class="play"':'')+'>'+content+'<g class="hover" pointer-events="none"></g></svg>';
+ if(!id)return svg;
+ let host=$(id);host.innerHTML=svg;
+ if(!opt.click)return;
+ let node=host.firstChild,hover=node.querySelector('.hover');
+ function locate(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(node.getScreenCTM().inverse()),q=[Math.round((p.x-52)/20),Math.round((530-p.y)/20)];return validPoint(q)?q:null}
+ node.onpointermove=e=>{let q=locate(e);hover.innerHTML=q?((opt.from?line([[opt.from,q]],blue,2,true):'')+dot(q,7,blue)):'';txt(opt.readout,q?xy(q):'X —  Y —')};
+ node.onpointerleave=()=>{hover.replaceChildren();txt(opt.readout,'X —  Y —')};
+ node.onclick=e=>{let q=locate(e);if(q)opt.click(q);else note('Choose an intersection inside the grid.')}}
+function entry(id,label,cb){
+ let form=el(id,'form','','row entry'),inputs=['X','Y'].map((k,i)=>{let l=el(form,'label',k),n=el(l,'input');n.type='number';n.inputMode='numeric';n.min=0;n.max=i?25:40;n.required=true;n.step=1;return n});
+ el(form,'button',label);form.onsubmit=e=>{e.preventDefault();let q=inputs.map(n=>n.valueAsNumber);if(validPoint(q)){cb(q);form.reset();inputs[0].focus()}}}
+entry('drawEntry','Place point',add);entry('moveEntry','Move',p=>act('GO '+xy(p)));
+function add(p){
+ let g=geometry();if(d.phase!==0)return;
+ if(g.ink.length>=8)return note('Eight segments are complete. Undo to revise.');
+ if(!g.start&&same(g.prev,p))return note('Choose a different endpoint.');
+ d.points.push(p);future=[];txt('cursor',xy(p));changed()}
+function changed(){feedback('checkDesign');drawDesign();store()}
+function drawDesign(){
+ let g=geometry(),n=g.ink.length,end=d.points.at(-1),single=end&&(!d.points.at(-2));
+ $('newStroke').disabled=g.start||!!single||n===8;$('undo').disabled=$('clear').disabled=!d.points.length;$('redo').disabled=!future.length;
+ txt('tip',single?'Click another point to complete a segment.':!end?(n?'Place the next stroke’s first point.':'Place your first point.'):(n===8?'Eight segments complete.':'Select the next endpoint or start a new stroke.'));
+ board('sketch',[[g,black]],{vertices:g.pts,labels:d.coords,click:add,readout:'cursor',from:n<8?end:null,pen:end,down:true})}
+$('newStroke').onclick=()=>{d.points.push(null);future=[];changed()};
+$('undo').onclick=()=>{if(d.points.length){future.push(d.points.pop());changed()}};
+$('redo').onclick=()=>{if(future.length){d.points.push(future.pop());changed()}};
+$('clear').onclick=()=>{if(confirm('Clear this drawing? Use Redo to restore points one at a time.')){future=d.points.slice().reverse();d.points=[];changed()}};
+$('coords').onchange=()=>{d.coords=$('coords').checked;changed()};
+function drawOriginal(){let g=geometry();board('original',[[g,black]],{vertices:g.pts,labels:d.showA})}
+$('showA').onchange=()=>{d.showA=$('showA').checked;drawOriginal();store()};
+function toEncode(){
+ let g=geometry(),reason=g.ink.length<4?'Draw at least four line segments before continuing.':(d.points.at(-1)&&!d.points.at(-2))?'Complete the last stroke or undo the isolated point.':'';
+ if(reason){feedback('checkDesign',reason,true);note(reason);return}
+ if(!v('designer')){$('designer').focus();return feedback('checkDesign','Enter your name before continuing.',true)}
+ if(!v('segments')||!v('strokes')||+v('segments')!==g.ink.length||+v('strokes')!==g.strokes){feedback('checkDesign','Check your counts. Count each line once and start a new stroke after each pen lift.',true);$('segments').focus();return}
+ go(1)}
+$('toCode').onclick=toEncode;$('backDesign').onclick=()=>go(0);
+const example=['PU','GO X5 Y15','PD','GO X10 Y5','GO X5 Y5','GO X5 Y15','PU'];
+function demo(){let g=simulate(example.slice(0,ex));board('example',[[g,blue,7]],{pen:g.p,down:g.down,travel:true});
+ $('exampleLines').replaceChildren();example.forEach((x,i)=>{let row=el('exampleLines','div',fmt(i+1)+'  '+x,'mono');if(i===ex-1){row.style.background='#d9e7ff';row.style.color=blue}});
+ txt('exInfo',pos(g.p)+' · Pen '+(g.down?'down':'up'));$('exNext').disabled=ex===example.length}
+$('exNext').onclick=()=>{if(ex<7)ex++;demo()};$('exReset').onclick=()=>{ex=0;demo()};
+$('handoff').onclick=()=>{
+ let a=program();if(!syntax(a,'syntaxInfo')){$('code').focus();return}
+ for(let k of ['instructions','penUp','penDown'])if(!v(k)||!$(k).checkValidity()){$(k).focus();return note('Complete the three counts with whole numbers.')}
+ if(!confirm('Hide the drawing and pass this device to your partner? The instructions will be locked when execution begins.'))return;
+ go(2)};
+$('cancel').onclick=()=>go(1);
+$('begin').onclick=()=>{if(!v('executor')){$('executor').focus();return note('Enter the name of the person executing the instructions.')}go(3)};
+function act(s){if(d.phase!==3||d.actions.length>=program().length)return;d.actions.push(s);redoActions=[];executeView();store()}
+$('up').onclick=()=>act('PU');$('down').onclick=()=>act('PD');$('flag').onclick=()=>act('FLAG');
+$('stepBack').onclick=()=>{if(d.actions.length){redoActions.push(d.actions.pop());executeView();store()}};
+$('stepForward').onclick=()=>{if(redoActions.length){d.actions.push(redoActions.pop());executeView();store()}};
+function executeView(){
+ let g=simulate(d.actions),a=program(),n=d.actions.length,done=n===a.length;
+ $('machine').innerHTML='<b><span>Position </span>'+pos(g.p)+'</b><b><span>Pen </span>'+(g.down?'DOWN':'UP')+'</b>';
+ txt('instruction',done?'Sequence complete':a[n]);txt('stepNo',done?'Done':'Step '+(n+1)+' of '+a.length);
+ txt('progress',n+' / '+a.length);txt('last',n?'Last action · '+d.actions.at(-1):'Start with the pen up.');
+ txt('actionHint',done?'Add a note and return the device.':'Click a point to move.');txt('pointer','X —  Y —');
+ board('plot',[[g,black]],{pen:g.p,down:g.down,readout:'pointer',click:done?null:p=>act('GO '+xy(p))});
+ for(let k of ['up','down','flag'])$(k).disabled=done;
+ hide('moveEntry',done);$('stepBack').disabled=!n;$('stepForward').disabled=!redoActions.length;$('finish').disabled=!done;
+ let list=$('steps');list.replaceChildren();
+ a.forEach((s,i)=>{let li=el(list,'li','',i===n?'now':i<n?'past':'');el(li,'span',fmt(i+1));el(li,'span',s);el(li,'small',i<n?(d.actions[i]==='FLAG'?'Flagged':'✓'):i===n?'Now':'')});
+ let item=list.children[Math.min(n,a.length-1)];if(item)list.scrollTop=item.offsetTop-list.firstChild.offsetTop-list.clientHeight/3}
+$('finish').onclick=()=>{if(d.actions.length!==program().length)return;
+ if(!v('unclear')){$('unclear').focus();return note('Record any unclear steps, or write “None”.')}
+ if(confirm('Finish execution? Your actions will be saved for comparison.'))go(4)};
+$('reveal').onclick=()=>{if(!v('revision'))d.text.revision=$('revision').value=v('code');$('revision').sync();replay=0;go(5)};
+const titles=['A · Design intention','B · Programmed drawing','C · Human execution'];
+titles.forEach((s,i)=>{let f=el('triptych','figure');el(f,'strong',s);let g=el(f,'div','','board');g.id='view'+i;el(f,'figcaption',['What you drew','What your instructions describe','What your partner drew'][i])});
+function paths(){return [[geometry(),black,5],[simulate(program()),blue,5],[simulate(d.actions),orange,5]]}
+function overlay(){
+ let layers=paths().map(([g,c],i)=>[g,c,[11,7,3.5][i]]).filter((_,i)=>$('layer'+'ABC'[i]).checked);
+ board('overlay',layers,{travel:$('travel').checked});player()}
+$('layers').onchange=overlay;
+function state(g){return pos(g.p)+' · Pen '+(g.down?'down':'up')}
+function player(){
+ let a=program();replay=Math.max(0,Math.min(replay,a.length));let g=simulate(a.slice(0,replay));
+ $('timeline').max=a.length;$('timeline').value=replay;
+ txt('replayCmd',replay?fmt(replay)+' / '+a.length+' · '+a[replay-1]:'00 / '+a.length+' · Start');
+ txt('state',state(g));$('prev').disabled=$('restart').disabled=!replay;$('next').disabled=replay===a.length;
+ board('player',[[g,blue]],{travel:$('travel').checked,pen:g.p,down:g.down})}
+$('timeline').oninput=e=>{replay=+e.target.value;player()};$('prev').onclick=()=>{replay--;player()};$('next').onclick=()=>{replay++;player()};$('restart').onclick=()=>{replay=0;player()};
+const actionText=s=>s==='FLAG'?'Flagged and skipped':s;
+function stats(g){return g.ink.length+' drawn segments · '+g.upMoves+' pen-up moves · '+(g.moves-g.upMoves)+' pen-down moves'}
+function review(){
+ $('revision').sync();
+ paths().forEach((x,i)=>board('view'+i,[x]));overlay();
+ txt('partnerNotes',v('executor')+' — '+v('unclear'));$('analysisList').replaceChildren();
+ let a=program(),b=simulate(a);
+ el('analysisList','div','Program · '+a.length+' instructions · '+stats(b));
+ el('analysisList','div','Your count · '+v('instructions')+' instructions · '+v('penUp')+' pen-up moves · '+v('penDown')+' pen-down moves');
+ a.forEach((s,i)=>{let step=d.actions[i],matches=JSON.stringify(parse(s))===JSON.stringify(parse(step));
+ let item=el('analysisList','div','',matches?'':'warn');el(item,'b',fmt(i+1)+'  '+s+'  ','mono');el(item,'span',matches?' · Same action':' · Partner — '+actionText(step))});
+ revisionView()}
+function revisionView(){
+ let valid=d.lastRun!==null&&d.lastRun===v('revision'),g=simulate(valid?lines(d.lastRun):[]);
+ board('revised',[[g,blue]]);txt('stats',valid?stats(g):'Run the current revision to see its path.');feedback('revMsg',valid?'Revised program executed.'+(g.down?' The pen finishes down.':''):'');$('revTxt').disabled=!valid}
+$('run').onclick=()=>{let a=lines(v('revision'));if(!syntax(a,'revMsg'))return;d.lastRun=v('revision');revisionView();store()};
+$('png').onclick=()=>{let im=new Image(),u=URL.createObjectURL(new Blob([board(null,[[geometry(),black]]).replace('<svg ','<svg width="1800" height="1156" ')],{type:'image/svg+xml'}));im.onload=()=>{let c=document.createElement('canvas');c.width=1800;c.height=1156;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);c.toBlob(b=>download(b,fname('drawing.png')))};im.onerror=()=>{URL.revokeObjectURL(u);note('Image unavailable. Use the PDF export.')};im.src=u};
+function report(){
+ let root=$('paper');root.replaceChildren();if(d.phase!==5){el(root,'h3','Complete the partner exercise to print your worksheet.');return}
+ let page;
+ function begin(i,t){page=el(root,'section');let head=el(page,'header');el(head,'span',['Human pen plotter',v('designer'),v('group'),v('date')].filter(Boolean).join(' · '));el(head,'b',fmt(i)+' / 03');el(page,'h2',t)}
+ function answer(q,a){let r=el(page,'div','','block'+(a.length>520?' big':''));el(r,'b',q+'   ');el(r,'span',a||'—')}
+ function plot(parent,title,layer,short=false){let f=el(parent,'figure','',short?'short':'');el(f,'div').innerHTML=board(null,[layer]);el(f,'figcaption',title)}
+ function listing(a){let n=Math.ceil(a.length/2),w=el(page,'div','','program');w.style.gridTemplateRows='repeat('+Math.max(n,1)+',auto)';a.forEach((line,i)=>{let l=el(w,'div');el(l,'span',fmt(i+1)+'  ');el(l,'b',line)})}
+ let layers=paths(),a=program();
+ begin(1,'Design and encode');let intended=el(page,'figure');el(intended,'div').innerHTML=board(null,[layers[0]],{vertices:layers[0][0].pts,labels:true});el(intended,'figcaption',titles[0]);answer('Drawing',v('segments')+' segments · '+v('strokes')+' strokes');
+ el(page,'h3','Original instructions');answer('Designer’s count',v('instructions')+' instructions · '+v('penUp')+' pen-up moves · '+v('penDown')+' pen-down moves');listing(a);
+ begin(2,'Partner execution and comparison');answer('Executed by',v('executor'));let pair=el(page,'div','','pair');plot(pair,titles[1],layers[1]);plot(pair,titles[2],layers[2]);answer('Partner’s notes',v('unclear'));
+ el(page,'h3','Recorded actions');el(page,'p','Each entry records the partner’s action for the corresponding instruction on page 1.','details');listing(d.actions.map(actionText));
+ let dif=a.map((s,i)=>JSON.stringify(parse(s))!==JSON.stringify(parse(d.actions[i]))?i+1:null).filter(Boolean);answer('Steps with different actions',dif.join(', ')||'None');answer('Program',stats(layers[1][0]));
+ let over=el(page,'figure','','short');el(over,'div').innerHTML=board(null,layers.map(([g,c],i)=>[g,c,[12,8,4][i]]));el(over,'figcaption','Overlay · A in black, B in blue and C in orange. Wider strokes show the paths underneath.');
+ begin(3,'Debug and reflect');
+ for(let [k,q] of [['first','First unexpected step'],['expect','Expected'],['actual','Observed'],['cause','Cause and evidence'],['fix','Proposed change']])answer(q,v(k));
+ el(page,'h3','Revised program');let ran=d.lastRun!==null&&d.lastRun===v('revision');if(ran)plot(page,'Revised drawing · '+stats(simulate(lines(d.lastRun))),[simulate(lines(d.lastRun)),blue],true);else answer('Revision status','Current text has not been run.');
+ listing(lines(v('revision')));el(page,'h3','Reflection');for(let [k,q] of [['different','Different instructions, same drawing'],['shorter','Pen-up movements'],['machineNeeds','Information the machine needs']])answer(q,v(k))}
+window.addEventListener('beforeprint',report);window.addEventListener('afterprint',()=>$('paper').replaceChildren());
+$('pdf').onclick=()=>{if((!d.lastRun||d.lastRun!==v('revision'))&&!confirm('The current revision has not been run. Export without its drawing?'))return;window.print()};
+function restore(o){
+ if(!o||o.version!==version||!Number.isInteger(o.phase)||o.phase<0||o.phase>5||!o.text||typeof o.text!=='object'||!Array.isArray(o.points)||o.points.length>24||!Array.isArray(o.actions)||o.actions.length>40)throw Error();
+ for(let [k,x] of Object.entries(o.text))if(!Object.hasOwn(fields,k)||typeof x!=='string'||x.length>4000)throw Error();
+ let length=0,segments=0;
+ for(let p of o.points){if(p===null){if(length<2)throw Error();length=0}else{if(!validPoint(p))throw Error();if(length++)segments++}}
+ if(segments>8||(o.phase>0&&(segments<4||length===1)))throw Error();
+ let a=lines(o.text.code||'');if((o.phase>=2&&issues(a).length)||o.actions.length>a.length||o.actions.some(x=>typeof x!=='string'||(x!=='FLAG'&&!parse(x)))||(o.phase>=4&&a.length!==o.actions.length)||(o.phase<3&&o.actions.length))throw Error();
+ if(o.lastRun!==null&&(typeof o.lastRun!=='string'||o.lastRun.length>4000||issues(lines(o.lastRun)).length))throw Error();
+ d={version,phase:o.phase,points:o.points,actions:o.actions,text:{...o.text},lastRun:o.lastRun,coords:!!o.coords,showA:!!o.showA};future=[];redoActions=[];replay=0;sync();feedback('syntaxInfo');feedback('checkDesign');render()}
+$('reset').onclick=()=>{if(confirm('Clear all local work on this worksheet? Save a draft first if you want to keep it.')){try{localStorage.removeItem(key)}catch{}location.reload()}};
+$('load').onclick=()=>$('import').click();
+$('import').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>300000)throw Error();let o=JSON.parse(await f.text());if(!confirm('Replace this worksheet with the selected draft?'))return;restore(o);store();window.scrollTo(0,0);note('Draft restored.')}catch{note('Choose a valid Human pen plotter draft (.json).')}};
+demo();sync();render();
+try{let raw=localStorage.getItem(key);if(raw){restore(JSON.parse(raw));feedback('status','Local draft restored')}else feedback('status','Saves in this browser')}catch{feedback('status','Use Save draft for a backup',true)}
+</script>
+</body></html>
