@@ -1,5 +1,11 @@
 # Creative Coding Workshops
 
+## Week 1 — Human pen plotter
+
+[Open the Week 1 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week1/)
+
+Draw a shape using 4–8 straight segments and write the commands for a partner to follow. Exchange devices, execute each other’s instructions and compare the results. Use **Print / Save PDF** to export your completed worksheet for Canvas.
+
 ## Week 11 — Order and variation
 
 [Open the interactive worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week11/)
