@@ -6,6 +6,12 @@
 
 Draw a shape using 4–8 straight segments and write the commands for a partner to follow. Exchange devices, execute each other’s instructions and compare the results. Use **Print / Save PDF** to export your completed worksheet for Canvas.
 
+## Week 5 — Describe design with parameters
+
+[Open the Week 5 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week5/)
+
+Identify how a pattern changes across rows and columns. Change one rule and write up to five steps for a partner to follow. Compare your drawings, then predict and test what happens when you double one parameter. Use **Print / Save PDF** to export your work for Canvas.
+
 ## Week 11 — Order and variation
 
 [Open the interactive worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week11/)
