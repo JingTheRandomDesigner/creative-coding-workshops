@@ -12,6 +12,12 @@ Draw a shape using 4–8 straight segments and write the commands for a partner 
 
 Identify how a pattern changes across rows and columns. Change one rule and write up to five steps for a partner to follow. Compare your drawings, then predict and test what happens when you double one parameter. Use **Print / Save PDF** to export your work for Canvas.
 
+## Week 6 — Adjusting parameters in Book of Shapes
+
+[Open the Week 6 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week6/)
+
+Work in pairs to test two controls in [Book of Shapes](https://bookofshapes.com/) or a class Grasshopper definition. Compare four previews, plot one design and examine how a selected detail transfers to paper. Use **Print / Save PDF** to submit one worksheet per pair on Canvas.
+
 ## Week 11 — Order and variation
 
 [Open the interactive worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week11/)
