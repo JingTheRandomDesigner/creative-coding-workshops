@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Describe design with parameters · Creative Coding</title>
+<style>
+:root{--ink:#172a31;--muted:#50656e;--blue:#204fc0;--light:#edf3ff;--sheet:#faf9f5;--edge:#cdd7d9;--orange:#b94a13;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{background:var(--sheet);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0}
+main{width:min(1190px,92%);margin:auto;padding:34px 0 64px}button,input,textarea,select{font:inherit;color:inherit}
+button,summary,.toggle{cursor:pointer}button{display:inline-flex;justify-content:center;align-items:center;gap:7px;line-height:1.25;background:white;border:1px solid #b8c7cc;border-radius:6px;min-height:38px;padding:9px 14px;font-size:14px;font-weight:620}
+button:hover:enabled{color:var(--blue);border-color:var(--blue);background:#f2f6ff}button.main{background:var(--blue);border-color:var(--blue);color:white;padding:12px 18px}
+button.main:hover:enabled{background:#12388f;color:white}button:disabled{opacity:.45;cursor:default}button.link{color:var(--blue);border:none;background:transparent;padding:6px 0}
+:focus-visible{outline:3px solid #739cff;outline-offset:3px}input:not([type=checkbox],[type=range]),textarea,select{display:block;background:white;border:1px solid #b9c9cf;border-radius:5px;padding:9px;width:100%;margin-top:5px;min-width:0;font-size:16px;font-weight:400}
+textarea{resize:vertical;line-height:1.45}input[type=checkbox],input[type=range]{accent-color:var(--blue)}input[type=checkbox]{width:16px;height:16px;margin:0}
+label{display:block;font-size:14px;font-weight:620}label.toggle{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.038em;line-height:1.1}h1{font-size:clamp(46px,6.1vw,78px)}em{color:var(--blue)}
+h2{font-size:clamp(32px,3.4vw,46px)}h3{font-size:clamp(26px,2.4vw,32px)}p{max-width:78ch}h2+p,h3+p{margin-top:10px}
+.small,small,figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.eyebrow,code,.mono,.readout{font:600 14px/1.4 var(--mono);font-variant-numeric:tabular-nums}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.095em;color:var(--blue)}
+.intro{font-size:18px;color:var(--muted);margin:10px 0 12px}.bar,.row,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread{justify-content:space-between}.bar{gap:15px}.stack{display:grid;gap:15px;align-content:start;min-width:0}
+.two,.three,.layout,.split{display:grid;gap:20px;align-items:start}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.layout{grid-template-columns: minmax(0,2.2fr) minmax(270px,1fr);gap:30px}.split{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:28px}
+.gap{margin-top:18px}.top{margin-top:27px}.rule{border-top:1px solid var(--edge);padding-top:23px;margin-top:26px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-block:1px solid #bbcace;margin:12px 0 28px;background:var(--sheet)}
+nav button{background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;justify-content:start;gap:13px;padding:16px 12px;font-size:16px}
+nav button[aria-current=step]{color:var(--blue);border-color:var(--blue)}nav small{margin-left:auto;font-weight:400;font-size:13px}nav button:disabled{opacity:.65}
+#status{font-size:13px;color:#49675e}#status:before{content:'●';margin-right:6px;color:#40856d}#status.warn:before{color:var(--orange)}
+.box{background:#fff;border:1px solid var(--edge);padding:19px;border-radius:9px}.hint{background:var(--light);border-left:3px solid var(--blue);padding:15px 17px;font-size:15px}.warn{color:#983c0f!important}
+.board{border:1px solid #bfced5;border-radius:7px;background:white;min-width:0;overflow:hidden}
+svg{display:block;width:100%;height:auto}svg.play{cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none}svg:focus-visible{outline-offset:-4px}
+h1{font-size:clamp(43px,5.7vw,74px)}nav{margin-top:11px}nav button{padding-inline:9px;gap:8px}button[aria-pressed=true]{background:var(--light);border-color:var(--blue);color:var(--blue)}
+details{border-top:1px solid var(--edge);padding-top:12px}summary{font-weight:650;color:var(--blue);font-size:14px}details[open]>summary{margin-bottom:12px}
+section>p{margin-bottom:21px}.stepTitle{margin-bottom:19px}.eyebrow+h2{margin-top:6px}
+.topbar{margin:6px 0 8px}.tools{padding:11px 13px;gap:8px;background:#fcfdfe;border-bottom:1px solid #d5dee4}.tools button,.tiny{padding:7px 10px;min-height:33px;font-size:13px}
+.plot{background:white;border-radius:7px}.plot svg{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.caption{padding:10px 14px;background:#f1f5fa;border-top:1px solid #d5dee4;font-size:14px}.caption .mono{color:var(--blue)}
+.ref svg{background:white}.ref.active svg{cursor:pointer;touch-action:manipulation}.ref.active g[tabindex]:focus-visible{outline:none}.ref.active g[tabindex]:focus-visible rect,.ref.active g[data-id]:hover rect{fill:#dbe7ff}
+.foot{margin-top:24px;border-top:1px solid var(--edge);padding-top:20px}
+table{border-spacing:0;border-collapse:collapse;width:100%;text-align:left;font-size:15px}th,td{border-bottom:1px solid var(--edge);padding:10px 13px;vertical-align:middle}th{font-weight:620}thead{background:#eaf0f6;font-size:14px}td label{font-weight:500}
+td textarea,td input{margin:0!important}td .two{gap:10px}td:nth-child(2){width:26%}td:nth-child(1){width:21%}
+.compact{max-width:820px;margin:auto}.preview{padding:10px 18px;background:white;border:1px solid var(--edge);border-radius:8px}.preview svg{max-height:130px}
+.pass{max-width:685px;margin:50px auto;padding:34px 10px;border-block:1px solid var(--edge)}.pass button{width:100%}
+.numbered label{display:grid;grid-template-columns:27px 1fr;align-items:center;gap:7px;color:var(--blue);font-family:var(--mono)}.numbered textarea{font-family:system-ui,sans-serif;color:var(--ink);font-size:15px;padding:7px 9px;margin-top:0}.numbered{gap:10px}
+ol{margin:0;padding-left:1.8em}li{padding:6px 5px;white-space:pre-wrap;overflow-wrap:anywhere}li::marker{font:600 15px var(--mono);color:var(--blue)}
+.inlineNums{display:flex;flex-wrap:wrap;align-items:end;gap:10px}.inlineNums label{flex:1 1 70px;max-width:154px}.inlineNums input{font-family:var(--mono)!important;font-size:15px!important}
+.grid-tools{border-top:1px solid var(--edge);padding:13px 15px;background:#fff}.grid-tools details{border:0;padding:0}.dotIndex{font:600 14px var(--mono);color:var(--blue)}
+#comparison svg{cursor:crosshair}.summary{white-space:pre-wrap;overflow-wrap:anywhere}.summary b{color:var(--blue)}
+#tokens{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}#tokens button{display:inline;padding:2px 6px;min-height:26px;font:600 17px var(--mono);border-radius:4px;color:var(--blue)}#tokens button[aria-pressed=true],u{text-decoration:underline 2px;text-underline-offset:3px}
+#scaleValue{font:600 21px var(--mono);color:var(--blue)}.small b{color:var(--ink)}
+#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#152d44;color:white;max-width:95vw;width:max-content;padding:13px 18px;border-radius:6px;box-shadow:0 4px 14px #1124;pointer-events:none;z-index:10}#message:empty,#paper,[hidden]{display:none!important}
+@media(max-width:1050px){nav small{display:none}.layout{grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr)}.split{gap:15px}}
+@media(max-width:820px){.split,.layout,.two{grid-template-columns:1fr}.designSide{order:-1}.two.keep{grid-template-columns:1fr 1fr}nav button{padding:11px 5px;font-size:14px}.three{gap:12px}.tools{gap:6px}.tools .row{gap:5px}.pass{margin:12px auto}h1{line-height:1.03}}
+@media(max-width:650px){main{width:93%;padding-top:22px}body{font-size:15px}.three{grid-template-columns:1fr}nav{margin-bottom:21px}nav button{display:grid;gap:4px;font-size:12px;text-align:left;padding:10px 2px}nav .mono{font-size:12px}.intro{font-size:16px}.box{padding:13px}.tools{padding:8px}.tools button{padding:6px 8px;font-size:12px}.topbar{gap:5px}.caption{font-size:13px}.hint{padding:11px 12px}
+thead{display:none}tr,td,tbody th{display:block;border:0;padding:3px 0}tr{border-bottom:1px solid var(--edge);padding-block:10px}td:nth-child(2){width:100%}td:nth-child(3)::before{content:'Rule across the grid or down the grid';font-size:13px;color:var(--muted);display:block;margin-bottom:4px}tbody th{color:var(--blue)}.inlineNums{gap:6px}.grid-tools{padding:10px}.grid-tools button{font-size:13px;padding:8px}.topbar button{font-size:13px}.foot{gap:12px}}
+@page{size:A4;margin:13mm 14mm}
+@media print{
+main,#message{display:none!important}body{background:white;color:#122939;font:10.5pt/1.35 system-ui}#paper{display:block!important}
+#paper section+section{break-before:page}#paper header{display:flex;justify-content:space-between;font:9pt var(--mono);gap:6mm;padding-bottom:2mm;margin-bottom:4mm;border-bottom:1px solid #91a4b0;overflow-wrap:anywhere}
+#paper h2{font-size:23pt;margin:3mm 0}#paper h3{font-size:16pt;margin:5mm 0 2mm;break-after:avoid}#paper .answer{margin:2mm 0;overflow-wrap:anywhere;white-space:pre-wrap;break-inside:avoid}#paper .long{break-inside:auto}
+#paper b,#paper figcaption{color:#173e8f}#paper .pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:3mm 0;break-inside:avoid}
+#paper .pair svg{max-height:65mm}#paper svg{max-height:80mm}#paper .prediction svg{max-height:28mm}#paper figcaption{margin-top:1mm;font-size:9pt}#paper li{padding:1mm 2mm}#paper figure{break-inside:avoid}#paper .card{border:1px solid #bccddd}#paper .ruleLine{border-bottom:1px solid #d7e2ec;padding-bottom:2mm}#paper .small{font-size:9pt}}
+</style></head>
+<body>
+<main>
+<header id="hero">
+<h1>Describe design <em>with parameters</em></h1>
+<p class="intro">Can a partner reproduce your design from written instructions alone?</p>
+</header>
+<div class="spread topbar"><button id="more" class="link" aria-expanded="false" aria-controls="options">Student details and drafts ▾</button><span id="status" role="status"></span></div>
+<div class="box stack" id="options" hidden>
+<div class="two" id="identity"></div>
+<div class="row"><button id="save">Save draft</button><button id="load">Load draft</button><button id="reset">Clear local work</button><input type="file" hidden accept=".json,application/json" id="file"></div>
+<p class="small">This worksheet saves on this browser when available. Download a draft to move to another device. On a shared computer, clear your local work after saving your files.</p>
+</div>
+<nav aria-label="Workshop activities" id="nav"></nav>
+<section id="read">
+<div class="layout">
+<div class="stack">
+<div><h2>Read the drawing</h2><p>Circle one repeated mark by selecting it. Follow its row from left to right, then its column from top to bottom. What changes? What stays the same?</p></div>
+<div class="board">
+<div class="spread tools"><span class="eyebrow">Reference drawing</span><div class="row" id="viewTools"></div></div>
+<div class="ref active" id="reference"></div>
+<div class="caption spread"><span id="marked" aria-live="polite">Select a mark to begin.</span><button class="tiny" id="unmark">Clear selection</button></div>
+</div>
+<div class="small">Use the row and column highlights to compare marks. You can also use the arrow keys and Enter to select a mark.</div>
+</div>
+<aside class="stack">
+<div class="eyebrow">01 / Individual work</div><div id="who"></div>
+<div class="stack" id="notes"></div>
+<div class="hint">Work independently through Step 3. In Step 4, exchange devices with a partner.</div>
+<button class="main" id="to2">Describe the pattern →</button>
+</aside></div>
+</section>
+<section id="measure" hidden>
+<h2>Describe the pattern with numbers</h2>
+<p>A <strong>parameter</strong> is a value you can set. A <strong>rule</strong> tells you how to use it. Start at the top left. Assume neighbouring centres are 10 mm apart horizontally and vertically. Estimate all other values.</p>
+<div class="split">
+<div class="board ref" id="measureRef"></div>
+<div class="stack"><h3>Your observations</h3><div id="insight" class="summary stack"></div><div class="hint">For each property, state whether it depends on the row, the column, both or neither. Describe the direction and amount of change.</div></div>
+</div>
+<table class="gap"><thead><tr><th scope="col">Property</th><th scope="col">Starting value or count</th><th scope="col">Rule across the grid or down the grid</th></tr></thead><tbody id="props"></tbody></table>
+<div class="two rule">
+<div class="stack"><h3>Predict one more column</h3><p>Imagine adding a column to the right. What would its top mark look like?</p><div class="two keep" id="prediction"></div><div id="why"></div></div>
+<div class="stack"><div class="preview" id="nextMark"></div><p class="small">The blue outline marks the next position. Enter your estimates to preview your prediction. Positive angles turn anticlockwise from the horizontal.</p></div>
+</div>
+<div class="spread foot"><button id="back1">← Read the drawing</button><button id="to3" class="main">Change one rule →</button></div>
+</section>
+<section id="design" hidden>
+<h2>Change one rule</h2><p>Keep one rule from the reference and change another. Centre one mark on each dot of the 4 × 6 grid. Use a line or draw your own repeated mark. Keep your design hidden.</p>
+<div class="two gap" id="decisions"></div>
+<div class="split top">
+<div id="canvasA"></div>
+<div class="stack"><h3>Write up to five steps</h3><p class="small">Explain what to draw, where to start, the initial size and angle, how each property changes, and when to stop. Specify the positive direction of rotation.</p>
+<div id="instructions" class="stack numbered"></div>
+<p class="small">Your partner will see only these steps and a blank grid. Include the rule for constructing your mark if you drew it freehand.</p></div>
+</div>
+<div class="spread foot"><button id="back2">← Edit estimates</button><button class="main" id="lock">Hide drawing and exchange →</button></div>
+</section>
+<section id="exchange" hidden>
+<div id="handover" class="pass stack"><span class="eyebrow">04 / Exchange devices</span><h2>Pass the device to your partner</h2><p>The original design is hidden. Exchange devices now. Enter your name on the device you receive. Work silently from the written instructions.</p><div id="partner"></div><button id="start" class="main">I’m the partner. Start drawing →</button><button id="cancel" class="link">Designer · Return to editing</button></div>
+<div id="reproduce" hidden>
+<h2>Can you reproduce the design?</h2><p>Work silently. Use only the steps on this page. If a step is ambiguous, make your best interpretation and record it below.</p>
+<div class="split"><div id="canvasB"></div><aside class="stack"><div class="eyebrow">Designer’s instructions</div><ol id="directions"></ol><div id="comment"></div><button class="main" id="finish">Finish and return device →</button></aside></div>
+</div>
+<div id="backPass" class="pass stack" hidden><span class="eyebrow">Partner drawing saved</span><h2>Return the device</h2><p>Give this device back to the designer. Review both drawings together.</p><button class="main" id="reveal">I’m the designer. Reveal both drawings →</button></div>
+<div id="compare" hidden>
+<h2>Locate the first difference</h2><p>Read from the top left, row by row. Select the first position where the drawings differ. The same position will be circled on both grids. If the drawings agree, choose “No difference”.</p>
+<div class="two" id="comparison"><figure><div class="eyebrow">A / Your design</div><div class="board gap" id="one"></div></figure><figure><div class="eyebrow">B / Partner’s drawing</div><div class="board gap" id="other"></div></figure></div>
+<div class="spread gap"><span class="mono" id="matchStatus" role="status"></span><button id="match">No difference</button></div>
+<div class="two rule"><div class="stack"><h3>Review your instructions</h3><ol id="again"></ol></div><div class="stack"><div id="partnerNote" class="hint summary"></div><div id="reason"></div></div></div>
+<div class="spread foot"><span class="small">Both drawings are now preserved for your report.</span><button class="main" id="to5">Revise and predict →</button></div>
+</div></section>
+<section id="revise" hidden>
+<h2>Revise and predict</h2><p>Rewrite one instruction to make it more precise. Include an adjustable value for the mark, such as its length or rotation increment, as a number. Select it in the sentence below to underline it.</p>
+<div class="two">
+<div class="stack"><label>Instruction to revise<select id="choose"></select></label><div id="old" class="hint summary"></div><div id="rewrite"></div><div id="tokens" aria-live="polite"></div></div>
+<div class="stack"><h3>Double one value</h3><p>What will change if you double this value and keep all other parameters fixed? Describe what you expect to see before testing it.</p><div id="scaleValue"></div><div id="predict"></div><button class="main" id="test">Record prediction and test →</button></div></div>
+<div id="experiment" hidden class="rule">
+<h3>Test your prediction</h3><p>Draw the pattern again using the doubled value. You can copy your original drawing and edit individual marks, or start with a blank grid. The dot positions remain fixed.</p>
+<div class="two gap"><div class="stack"><div class="eyebrow">A / Original design</div><div class="board" id="baseline"></div><div class="hint summary" id="change"></div><button id="copy">Copy original to test grid</button></div><div id="canvasC"></div></div>
+<div id="effect" class="gap"></div><div class="rule stack"><h3>Submit your worksheet</h3><p>Choose <b>Print / Save PDF</b>, select A4 portrait and turn off browser headers and footers. Upload the PDF to Canvas. Keep the draft file if you want to continue editing.</p><div id="missing" class="small"></div><div class="row"><button class="main" id="print">Print / Save PDF</button><button id="png">Download drawings PNG</button><button id="save2">Save draft</button></div></div>
+</div>
+<div class="foot"><button id="review">← Compare drawings</button></div>
+</section>
+</main>
+<div id="paper"></div><div id="message" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s,hide=(id,b)=>$(id).hidden=b;
+const ink='#142e3c',blue='#204fc0',amber='#b94a13',paper='#fff',format='parameters-week5-1',storeKey=format+'@'+location.pathname;
+const empty=()=>({format,stage:0,answer:{date:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)},spot:null,view:0,A:[],B:[],C:[],diff:null,step:0,index:null,trial:null});
+let d=empty(),timer,fields={},pads={},steps=Array.from({length:5},(_,i)=>'s'+i);
+const get=k=>(d.answer[k]||'').trim(),activeSteps=()=>steps.filter(k=>get(k)),num=n=>String(n).padStart(2,'0'),round=n=>+n.toFixed(3);
+function el(p,tag,s='',cl=''){let n=document.createElement(tag);n.textContent=s;if(cl)n.className=cl;(typeof p==='string'?$(p):p).append(n);return n}
+function button(p,t,fn,cl=''){let b=el(p,'button',t,cl);b.type='button';b.onclick=fn;return b}
+function message(s){clearTimeout(timer);text('message',s);timer=setTimeout(()=>text('message',''),3700)}
+function status(s,warn=false){text('status',s);$('status').classList.toggle('warn',warn)}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(d));status('Saved in this browser')}catch{status('Use Save draft for a backup',true)}}
+function field(parent,key,title,kind=0,ph='',after=null){
+ const label=el(parent,'label',title),n=el(label,typeof kind==='number'&&kind?'textarea':'input');fields[key]=n;n.id=key;
+ if(n.tagName==='TEXTAREA'){n.rows=kind;n.maxLength=2400}else{n.type=typeof kind==='string'?kind:'text';n.maxLength=180;if(n.type==='number'){n.step='any';n.inputMode='decimal'}}
+ n.placeholder=ph;n.autocomplete='off';n.oninput=()=>{d.answer[key]=n.value;if(after)after();save()};return n}
+function area(p,k,title,ph='',n=2,after=null){return field(p,k,title,n,ph,after)}
+function need(keys){let k=keys.find(k=>!get(k));if(!k)return false;fields[k].focus();message('Complete the highlighted field before continuing.');return true}
+function download(blob,name){let a=el(document.body,'a');a.href=URL.createObjectURL(blob);a.download='Week-5_'+(get('name').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,40)||'student')+'_'+name;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)}
+function options(open){hide('options',!open);$('more').setAttribute('aria-expanded',String(open));text('more',(d.stage>=3&&d.stage<=5?'Draft options':'Student details and drafts')+(open?' ▴':' ▾'))}
+$('more').onclick=()=>options($('options').hidden);
+field('identity','class','Studio group');field('identity','date','Date','date');
+field('who','name','Your name',0,'Designer');
+area('notes','across','Across a row','Follow the marks from left to right.',3);
+area('notes','down','Down a column','Follow the marks from top to bottom.',3);
+const props=[['size','Grid size'],['spacing','Centre spacing'],['length','Line length'],['angle','Angle to horizontal']];
+for(let [k,t] of props){
+ let row=el('props','tr');el(row,'th',t).scope='row';let cell=el(row,'td');
+ if(k==='size'){let pair=el(cell,'div','','two keep');for(let id of ['rows','columns']){let n=field(pair,id,id==='rows'?'Rows':'Columns','number');n.min=1;n.step=1}}
+ else if(k==='spacing')cell.textContent='10 mm in both directions';
+ else{let n=field(cell,k,'','number',k==='angle'?'Degrees':'Millimetres');n.setAttribute('aria-label','Starting '+t);if(k==='length')n.min=0}
+ let rule=area(el(row,'td'),k+'Rule','',k==='size'?'Where do you start and stop?':'What changes or stays fixed?');rule.setAttribute('aria-label',t+' rule')}
+field('prediction','estimate','Length (mm)','number','',preview).min=0;
+field('prediction','rotation','Angle (°)','number','',preview);
+area('why','whyText','Explain your reasoning.');
+area('decisions','keep','Which rule will you keep?','Which property depends on the row or column?');area('decisions','alter','Which rule will you change?','State the new relationship.');
+steps.forEach((k,i)=>area('instructions',k,num(i+1),i?'Next instruction':'Describe the first mark and its position.').setAttribute('aria-label','Instruction '+(i+1)));
+field('partner','partnerName','Your name',0,'Partner');
+area('comment','interpret','How did you interpret any unclear steps?','Optional',3);
+area('reason','difference','Which step led to the difference? If the drawings match, which step helped most?','Refer to a step number and a visible detail.',4);
+area('rewrite','revised','Revised step','Write an adjustable value using digits.',3,()=>{d.index=null;tokens()});
+area('predict','forecast','Predicted effect','Describe the new drawing and what stays fixed.',3,trialState);
+area('effect','observed','How does the test drawing compare with your prediction? Identify one mark that supports your answer.','',3,checkEnd);
+const buttons=['Observe','Describe','Design','Exchange','Test'].map((n,i)=>{
+ let b=button('nav','',()=>{if(i===view())return;if(d.stage<=2){if(i<d.stage)go(i);else if(i===1)first();else if(i===2)second()}else if(d.stage===7&&i===3)go(6);else if(d.stage===6&&i===4)last()});
+ el(b,'span',num(i+1),'mono');el(b,'span',n);el(b,'small',[10,15,15,12,8][i]+' min');return b});
+function view(){return d.stage<3?d.stage:d.stage===7?4:3}
+function svg(w,h,body,title='Drawing'){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" aria-label="'+title+'"><rect width="100%" height="100%" fill="white"/>'+body+'</svg>'}
+function line(x,y,l,a,color=ink,w=3.6){let r=(a%360)*Math.PI/180,dx=Math.cos(r)*l/2,dy=Math.sin(r)*l/2;
+ return '<path d="M'+round(x-dx)+' '+round(y+dy)+' L'+round(x+dx)+' '+round(y-dy)+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>'}
+function circle(x,y,r,c,w=3){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>'}
+function locationName(i,n=12){return 'Row '+(Math.floor(i/n)+1)+', column '+(i%n+1)}
+function ref(active=false,print=false){
+ let s='',sel=d.spot,mode=print?0:d.view;
+ if(sel!==null){let row=Math.floor(sel/12),col=sel%12;
+ if(mode!==2)s+='<rect x="22" y="'+(22+row*64)+'" width="768" height="64" rx="6" fill="#edf3ff"/>';
+ if(mode!==1)s+='<rect x="'+(22+col*64)+'" y="22" width="64" height="320" rx="6" fill="#deebff" opacity=".76"/>'}
+ for(let i=0;i<60;i++){let r=Math.floor(i/12),c=i%12,x=54+c*64,y=54+r*64;
+ s+='<g '+(active?'data-id="'+i+'" role="button" aria-label="'+locationName(i)+'" aria-pressed="'+(i===sel)+'" tabindex="'+(i===(sel??0)?0:-1)+'"':'')+'>';
+ if(active)s+='<rect x="'+(x-31)+'" y="'+(y-31)+'" width="62" height="62" rx="5" fill="transparent"/>';
+ s+=line(x,y,(4+r)*6.4,c*15,i===sel?blue:ink,4);
+ if(sel===i)s+=circle(x,y,29,blue,2.8);s+='</g>'}
+ return svg(812,364,s,'Reference drawing with repeated marks')}
+const views=['Both','Row','Column'].map((label,i)=>button('viewTools',label,()=>{d.view=i;if(d.spot===null)d.spot=0;readRef();save()}));
+function readRef(){
+ $('reference').innerHTML=ref(true);views.forEach((b,i)=>b.setAttribute('aria-pressed',String(d.view===i)));
+ text('marked',d.spot===null?'Select a mark to begin.':locationName(d.spot));$('unmark').disabled=d.spot===null}
+$('reference').onclick=e=>{let t=e.target.closest('[data-id]');if(t){d.spot=Number(t.dataset.id);readRef();save()}};
+$('reference').onkeydown=e=>{let i=Number(e.target.dataset.id);if(!Number.isInteger(i))return;let delta={ArrowRight:1,ArrowLeft:-1,ArrowUp:-12,ArrowDown:12}[e.key];
+ if(delta){e.preventDefault();let q=$('reference').querySelector('[data-id="'+(i+delta)+'"]');if(q)q.focus()}
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();d.spot=i;readRef();save();$('reference').querySelector('[data-id="'+i+'"]').focus()}};
+$('unmark').onclick=()=>{d.spot=null;readRef();save()};
+function preview(){
+ let s='';for(let i=0;i<3;i++)s+=line(65+100*i,78,40,(i+9)*15);
+ s+=circle(365,78,37,blue,2);let ok=get('estimate')&&get('rotation')&&+get('estimate')>=0;
+ if(ok)s+=line(365,78,Math.min(130,+get('estimate')*10),+get('rotation'),blue,4);
+ else s+='<text x="365" y="87" text-anchor="middle" font-size="28" fill="'+blue+'">?</text>';
+ s+='<g font-family="system-ui" font-size="15" fill="#384f66" text-anchor="middle"><text x="164" y="150">Last three marks</text><text x="365" y="150">Your prediction</text></g>';
+ $('nextMark').innerHTML=svg(444,168,s,'Your proposed next mark');if(ok&&+get('estimate')>13)el('nextMark','p','Preview shortened to fit. Your entered length is saved.','small')}
+function summary(p,label,value){let row=el(p,'div','','summary');el(row,'b',label+'   ');el(row,'span',value||'—');return row}
+function first(){if(d.spot===null)return message('Select one mark on the reference drawing.');if(!need(['name','across','down']))go(1)}
+function second(){let ids=['rows','columns','sizeRule','spacingRule','length','lengthRule','angle','angleRule','estimate','rotation','whyText'];if(need(ids))return;
+ for(let k of ids)if(!fields[k].checkValidity()){fields[k].reportValidity();return}go(2)}
+$('to2').onclick=first;$('to3').onclick=second;$('back1').onclick=()=>go(0);$('back2').onclick=()=>go(1);
+const position=i=>[100+i%6*100,100+Math.floor(i/6)*100];
+function cell(x,y){return Math.max(0,Math.min(5,Math.round((x-100)/100)))+6*Math.max(0,Math.min(3,Math.round((y-100)/100)))}
+function marks(data,selected=null,color=blue,grid=true){
+ let out='';
+ if(grid)for(let i=0;i<24;i++){let [x,y]=position(i);out+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#88a5b8"/>'}
+ for(let a of data){if(a.free)out+='<polyline points="'+a.free.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+ink+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';else out+=line(...position(a.i),a.l*10,a.a,ink,4)}
+ if(selected!==null)out+=circle(...position(selected),43,color,2.5);
+ return out}
+function picture(data,sel=null,color=blue){return svg(700,500,marks(data,sel,color),'Four rows of six drawing positions')}
+function coords(e,svgEl){let v=new DOMPoint(e.clientX,e.clientY).matrixTransform(svgEl.getScreenCTM().inverse());return [Math.max(0,Math.min(700,Math.round(v.x))),Math.max(0,Math.min(500,Math.round(v.y)))]}
+function pad(key,title){
+ const host=$('canvas'+key),box=el(host,'div','','board'),toolbar=el(box,'div','','spread tools'),tools=el(toolbar,'div','','row'),actions=el(toolbar,'div','','row');
+ let pos=0,mode=0,held=null,op=null,undo=[],redo=[],moved=false;
+ let choices=['Line','Freehand','Erase'].map((s,i)=>button(tools,s,()=>{mode=i;draw()}));
+ let back=button(actions,'Undo',()=>{if(undo.length){redo.push(d[key]);d[key]=undo.pop();done()}}),forward=button(actions,'Redo',()=>{if(redo.length){undo.push(d[key]);d[key]=redo.pop();done()}});
+ let clear=button(actions,'Clear',()=>{if(confirm('Clear this grid? Undo will restore it.')){choose(0);length.value=angle.value='';apply([])}});
+ const plot=el(box,'div','','plot'),caption=el(box,'div','','caption spread');el(caption,'span',title);let info=el(caption,'span','','mono');
+ const gridtools=el(box,'div','','grid-tools stack'),guidance=el(gridtools,'p','','small'),detail=el(gridtools,'details');el(detail,'summary','Place a line with numbers');
+ let form=el(detail,'form','','inlineNums');
+ function input(label,min,max,value){let n=el(el(form,'label',label),'input');n.type='number';n.step='any';n.min=min;n.max=max;n.required=true;n.value=value;n.setAttribute('aria-label',title+' '+label);return n}
+ let number=input('Dot',1,24,1);number.step=1;let length=input('Length (mm)',.1,19,''),angle=input('Angle (°)',-3600,3600,'');
+ el(form,'button','Place & next').type='submit';
+ el(detail,'p','Count dots from left to right, starting at 1. Positive angles turn anticlockwise. Dot spacing is 10 mm.','small gap');
+ function choose(i,load=false){pos=i;number.value=i+1;if(load){let a=d[key].find(x=>!x.free&&x.i===i);if(a){length.value=a.l;angle.value=a.a}}}
+ number.oninput=()=>{if(number.value&&number.checkValidity()){pos=+number.value-1;draw()}};
+ detail.ontoggle=()=>draw();
+ form.onsubmit=e=>{e.preventDefault();let i=+number.value-1,a={i,l:+length.value,a:+angle.value};choose((i+1)%24);apply(replace(a));return false};
+ function replace(x){return d[key].filter(a=>a.free||a.i!==x.i).concat([x])}
+ function apply(items){undo.push(d[key]);if(undo.length>60)undo.shift();redo=[];d[key]=items;done()}
+ function done(){draw();save();checkEnd()}
+ function draw(){
+  let items=op?(op.free?[...d[key],op]:replace(op)):d[key];
+  plot.innerHTML=picture(items,detail.open||op&&!op.free?pos:null);
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+  guidance.textContent=['Drag from a dot towards one endpoint. The line extends equally on both sides. Drag again to replace it. Tap a dot to enter values.','Draw with your finger, mouse or stylus. Use the dots as centres. Each stroke can be undone separately.','Tap a line or freehand stroke to remove it.'][mode];
+  back.disabled=!undo.length;forward.disabled=!redo.length;clear.disabled=!d[key].length;
+  let count=d[key].filter(a=>!a.free).length,free=d[key].length-count;
+  info.textContent=op&&!op.free?op.l+' mm · '+op.a+'°':free?count+' lines · '+free+' strokes':count+' / 24 lines';
+ }
+ function lineAt(p){let [x,y]=position(pos),dx=p[0]-x,dy=y-p[1],deg=Math.round(Math.atan2(dy,dx)*180/Math.PI);return {i:pos,l:Math.min(19,Math.round(Math.hypot(dx,dy)*.2*2)/2),a:(deg+180)%180}}
+ function remove(p){
+  let nearest=16,k=-1;
+  d[key].forEach((a,i)=>{let pts=a.free;
+  if(!pts){let [x,y]=position(a.i),r=a.a*Math.PI/180,dx=Math.cos(r)*a.l*5,dy=-Math.sin(r)*a.l*5;pts=[[x-dx,y-dy],[x+dx,y+dy]]}
+  for(let j=1;j<pts.length;j++){let [x,y]=pts[j-1],dx=pts[j][0]-x,dy=pts[j][1]-y,t=Math.max(0,Math.min(1,((p[0]-x)*dx+(p[1]-y)*dy)/(dx*dx+dy*dy||1))),distance=Math.hypot(p[0]-x-t*dx,p[1]-y-t*dy);if(distance<=nearest){nearest=distance;k=i}}});
+  if(k>=0)apply(d[key].filter((_,i)=>i!==k))}
+ plot.onpointerdown=e=>{if(held!==null||e.button!==0)return;e.preventDefault();let p=coords(e,plot.firstChild);if(mode===2)return remove(p);
+  held=e.pointerId;plot.setPointerCapture(held);moved=false;choose(cell(...p),true);op=mode===1?{free:[p]}:null;draw()};
+ plot.onpointermove=e=>{if(e.pointerId!==held)return;let p=coords(e,plot.firstChild);
+  if(op?.free){let [x,y]=op.free.at(-1);if(Math.hypot(p[0]-x,p[1]-y)<2||op.free.length>=2000)return;op.free.push(p)}else op=lineAt(p);moved=true;draw()};
+ plot.onpointerup=e=>{if(e.pointerId!==held)return;let p=coords(e,plot.firstChild),a=op;held=null;op=null;
+  if(a?.free){if(a.free.length>1)apply([...d[key],a]);else draw()}
+  else if(moved&&(a=lineAt(p)).l>0){length.value=a.l;angle.value=a.a;apply(replace(a))}
+  else{detail.open=true;draw()}};
+ plot.onpointercancel=plot.onlostpointercapture=e=>{if(held===e.pointerId){held=null;op=null;draw()}};
+ pads[key]={draw,copy:()=>apply(JSON.parse(JSON.stringify(d.A))),reset:()=>{mode=0;undo=[];redo=[];held=null;op=null;choose(0);length.value=angle.value='';detail.open=false;draw()}};draw()}
+pad('A','Your design');pad('B','Partner’s drawing');pad('C','Test drawing');
+function list(node){if(typeof node==='string')node=$(node);node.replaceChildren();activeSteps().forEach(k=>el(node,'li',get(k)))}
+function ready(k){if(!d[k].length){message('Add your drawing first.');return false}
+ if(!d[k].some(a=>a.free)&&d[k].length<24)return confirm('Some dots have no marks. Keep this drawing as it is?');return true}
+$('lock').onclick=()=>{if(need(['keep','alter','s0'])||!ready('A'))return;
+ if(confirm('Hide the drawing and exchange devices? The design and instructions will be locked when your partner begins.'))go(3)};
+$('cancel').onclick=()=>go(2);$('start').onclick=()=>{if(!need(['partnerName']))go(4)};
+$('finish').onclick=()=>{if(ready('B')&&confirm('Save this drawing and return the device?'))go(5)};
+$('reveal').onclick=()=>go(6);
+function compare(){
+ $('one').innerHTML=picture(d.A,typeof d.diff==='number'?d.diff:null,amber);$('other').innerHTML=picture(d.B,typeof d.diff==='number'?d.diff:null,amber);
+ text('matchStatus',d.diff===null?'Select a position.':d.diff==='same'?'No difference identified.':locationName(d.diff,6));$('match').setAttribute('aria-pressed',String(d.diff==='same'))}
+for(let id of ['one','other'])$(id).onclick=e=>{d.diff=cell(...coords(e,$(id).firstChild));compare();save()};
+$('match').onclick=()=>{d.diff='same';compare();save()};
+function last(){if(d.diff===null)return message('Mark the first difference or choose “No difference”.');if(!need(['difference']))go(7)}
+$('to5').onclick=last;$('review').onclick=()=>go(6);
+function stepText(){return get(activeSteps()[d.step])}
+function setupRevise(){
+ if(d.answer.revised===undefined)d.answer.revised=fields.revised.value=stepText();
+ let s=$('choose');s.replaceChildren();activeSteps().forEach((k,i)=>s.add(new Option('Step '+(i+1),String(i))));s.value=d.step;
+ text('old',stepText());tokens()}
+$('choose').onchange=()=>{d.step=+$('choose').value;d.index=null;d.answer.revised=fields.revised.value=stepText();text('old',stepText());tokens();save()};
+function values(){return [...get('revised').matchAll(/[+−-]?(?:\d+(?:\.\d+)?|\.\d+)/g)]}
+function twice(){let found=values()[d.index];if(!found)return '';let n=Number(found[0].replace('−','-'));return Number.isFinite(n*2)?found[0]+' → '+Number((2*n).toPrecision(12)):''}
+function tokenLine(node,interactive){
+ node.replaceChildren();let source=get('revised'),from=0;
+ values().forEach((m,i)=>{node.append(source.slice(from,m.index));if(interactive){let b=button(node,m[0],()=>{d.index=i;tokens();save()});b.setAttribute('aria-pressed',String(i===d.index));b.setAttribute('aria-label','Double '+m[0])}else el(node,i===d.index?'u':'span',m[0]);from=m.index+m[0].length});
+ node.append(source.slice(from))}
+function tokens(){tokenLine($('tokens'),true);text('scaleValue',twice()||'Select a number in your revised step.');trialState()}
+function trialSignature(){return JSON.stringify([d.step,get('revised'),d.index,get('forecast')])}
+function trialState(){let active=!!d.trial&&d.trial===trialSignature();hide('experiment',!active);hide('test',active);if(active){
+ $('baseline').innerHTML=picture(d.A);text('change','Step '+(d.step+1)+' · '+twice()+'\n'+get('revised')+'\n\nPrediction · '+get('forecast'));checkEnd()}}
+$('test').onclick=()=>{if(need(['revised']))return;if(!twice())return message('Select a number in your revised step.');if(!Number(values()[d.index][0].replace('−','-')))return message('Doubling zero leaves it unchanged. Select a nonzero value.');
+ if(need(['forecast']))return;d.trial=trialSignature();trialState();save();$('experiment').scrollIntoView({block:'start'})};
+$('copy').onclick=()=>{if(!d.C.length||confirm('Replace the test grid with your original drawing? Undo can restore this grid.'))pads.C.copy()};
+function checkEnd(){let left=[];if(!d.C.length)left.push('test drawing');else if(!d.C.some(x=>x.free)&&d.C.length<24)left.push('empty positions on the test grid');if(!get('observed'))left.push('test observation');text('missing',left.length?'Check before submitting · '+left.join(', '):'Review your three drawings and written answers before exporting.');return left.length}
+function render(){
+ let page=view(),blind=d.stage>=3&&d.stage<=5;hide('hero',blind);hide('identity',blind);options(false);
+ ['read','measure','design','exchange','revise'].forEach((id,i)=>{hide(id,page!==i);let b=buttons[i];b.setAttribute('aria-current',page===i?'step':'false');b.disabled=i!==page&&(d.stage<=2?i>Math.min(2,d.stage+1):d.stage<6||i<3)});
+ ['handover','reproduce','backPass','compare'].forEach((id,i)=>hide(id,d.stage!==3+i));
+ if(d.stage===0)readRef();
+ if(d.stage===1){$('measureRef').innerHTML=ref(false,true);$('insight').replaceChildren();summary('insight','Across a row',get('across'));summary('insight','Down a column',get('down'));preview()}
+ if(d.stage===2)pads.A.draw();
+ if(d.stage===4){list('directions');pads.B.draw()}
+ if(d.stage===6){compare();list('again');text('partnerNote',get('partnerName')+' · '+(get('interpret')||'No additional notes.'))}
+ if(d.stage===7){setupRevise();pads.C.draw()}}
+function go(n){d.stage=n;render();save();window.scrollTo(0,0)}
+function report(){
+ let root=$('paper');root.replaceChildren();if(d.stage!==7||!d.trial||trialSignature()!==d.trial){el(root,'h3','Complete the partner exchange and record your prediction in Step 5 to print the worksheet.');return}
+ let p;
+ function page(i,h){p=el(root,'section');let head=el(p,'header');el(head,'span',['Week 05',get('name'),get('class'),get('date')].filter(Boolean).join(' · '));el(head,'b',num(i)+' / 03');el(p,'h2',h)}
+ function answer(q,v){let a=summary(p,q,v);a.className='answer'+(v&&v.length>500?' long':'');return a}
+ function fig(parent,title,content){let f=el(parent,'figure');el(f,'div','','card').innerHTML=content;el(f,'figcaption',title)}
+ page(1,'Describe design with parameters');fig(p,'01 / Reference drawing · '+locationName(d.spot),ref(false,true));answer('Across a row',get('across'));answer('Down a column',get('down'));
+ el(p,'h3','02 / Describe the pattern with numbers');
+ for(let [k,t] of props){let init=k==='size'?get('rows')+' rows × '+get('columns')+' columns':k==='spacing'?'10 mm in both directions':get(k)+(k==='length'?' mm':'°');answer(t,init+'   ·   '+get(k+'Rule')).classList.add('ruleLine')}
+ el(p,'h3','One more column');let pair=el(p,'div','','pair prediction');el(pair,'div').innerHTML=$('nextMark').innerHTML;summary(pair,'Top mark',get('estimate')+' mm, '+get('rotation')+'°\n'+get('whyText'));
+ page(2,'03 / Change one rule');answer('Rule retained',get('keep'));answer('Rule changed',get('alter'));el(p,'h3','Instructions');list(el(p,'ol'));el(p,'h3','04 / Exchange and compare');
+ let pair2=el(p,'div','','pair'),sel=Number.isInteger(d.diff)?d.diff:null;fig(pair2,'A / '+get('name'),picture(d.A,sel,amber));fig(pair2,'B / '+get('partnerName'),picture(d.B,sel,amber));
+ if(get('interpret'))answer('Partner’s notes',get('interpret'));answer('First difference',d.diff==='same'?'No difference identified.':locationName(d.diff,6));answer('Which instruction mattered?',get('difference'));
+ page(3,'05 / Revise and predict');answer('Original step '+(d.step+1),stepText());let a=answer('Revised step','');tokenLine(a.lastChild,false);
+ answer('Doubled value',twice());answer('Predicted effect',get('forecast'));let pair3=el(p,'div','','pair');fig(pair3,'A / Original design',picture(d.A));fig(pair3,'C / Test drawing',picture(d.C));answer('Observed effect',get('observed'))}
+window.addEventListener('beforeprint',report);window.addEventListener('afterprint',()=>$('paper').replaceChildren());
+$('print').onclick=()=>{if(!checkEnd()||confirm('Some responses may be incomplete. Print this version?'))window.print()};
+$('png').onclick=()=>{
+ let content=['A','B','C'].map((k,i)=>'<g transform="translate('+(i*720+12)+' 60)"><text x="12" y="-12" font-size="26" font-family="Georgia" fill="'+ink+'">'+['A · Original design','B · Partner’s drawing','C · Doubled value'][i]+'</text>'+marks(d[k])+'</g>').join('');
+ let image=new Image(),url=URL.createObjectURL(new Blob([svg(2160,580,content).replace('<svg ','<svg width="3240" height="870" ')],{type:'image/svg+xml'}));
+ image.onload=()=>{let canvas=document.createElement('canvas');canvas.width=3240;canvas.height=870;canvas.getContext('2d').drawImage(image,0,0);URL.revokeObjectURL(url);canvas.toBlob(b=>download(b,'drawings.png'))};image.onerror=()=>{URL.revokeObjectURL(url);message('Use the PDF export for these drawings.')};image.src=url};
+$('save').onclick=$('save2').onclick=()=>download(new Blob([JSON.stringify(d)],{type:'application/json'}),'draft.json');
+function restore(data){
+ const index=(n,max)=>Number.isInteger(n)&&n>=0&&n<max;
+ const pathOK=a=>a&&typeof a==='object'&&(a.free?Array.isArray(a.free)&&a.free.length<=2000&&a.free.every(p=>Array.isArray(p)&&p.length===2&&index(p[0],701)&&index(p[1],501)):index(a.i,24)&&Number.isFinite(a.a)&&Math.abs(a.a)<=3600&&Number.isFinite(a.l)&&a.l>0&&a.l<=19);
+ if(!data||data.format!==format||!index(data.stage,8)||!index(data.view,3)||!data.answer||typeof data.answer!=='object'||!Object.entries(data.answer).every(([k,v])=>Object.hasOwn(fields,k)&&typeof v==='string'&&v.length<=2500)||!['A','B','C'].every(k=>Array.isArray(data[k])&&data[k].every(pathOK))||!(data.diff===null||data.diff==='same'||index(data.diff,24))||!(data.spot===null||index(data.spot,60))||!index(data.step,5)||!(data.index===null||index(data.index,2401))||!(data.trial===null||typeof data.trial==='string'))throw Error();
+ d=data;for(let [k,f] of Object.entries(fields))f.value=d.answer[k]||'';Object.values(pads).forEach(p=>p.reset());preview();render();window.scrollTo(0,0)}
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{let file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>30000000)throw Error();let o=JSON.parse(await file.text());if(confirm('Replace this worksheet with the selected draft?')){restore(o);save();message('Draft loaded.')}}catch{message('Choose a valid Week 5 worksheet draft.')}};
+$('reset').onclick=()=>{if(confirm('Clear this local worksheet? Save a draft first to keep a copy.')){try{localStorage.removeItem(storeKey)}catch{}location.reload()}};
+restore(empty());try{let raw=localStorage.getItem(storeKey);if(raw){restore(JSON.parse(raw));status('Local draft restored')}else status('Saves in this browser')}catch{status('Use Save draft for a backup',true)}
+</script>
+</body>
+</html>
