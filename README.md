@@ -6,6 +6,12 @@
 
 Draw a shape using 4–8 straight segments and write the commands for a partner to follow. Exchange devices, execute each other’s instructions and compare the results. Use **Print / Save PDF** to export your completed worksheet for Canvas.
 
+## Week 4 — Collaborative drawing
+
+[Open the Week 4 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week4/)
+
+Work in groups of four on Four Long Lines, Hatching and Knots. Write your own drawing rule, exchange it with another group and compare the two drawings made from your instructions. Use **Review → Download PDF** to save one worksheet per group for Canvas.
+
 ## Week 5 — Describe design with parameters
 
 [Open the Week 5 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week5/)
