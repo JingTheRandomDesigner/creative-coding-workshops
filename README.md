@@ -24,6 +24,12 @@ Identify how a pattern changes across rows and columns. Change one rule and writ
 
 Work in pairs to test two controls in [Book of Shapes](https://bookofshapes.com/) or a class Grasshopper definition. Compare four previews, plot one design and examine how a selected detail transfers to paper. Use **Print / Save PDF** to submit one worksheet per pair on Canvas.
 
+## Week 8 — Drawing with variable line weight
+
+[Open the Week 8 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week8/)
+
+Work in pairs to test a soft-tip pen and build a stroke library. Design a rule for varying line weight, plot one A5 drawing and compare it with your digital preview. Use **Reflect → Download PDF** to submit one worksheet per pair on Canvas.
+
 ## Week 11 — Order and variation
 
 [Open the interactive worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week11/)
