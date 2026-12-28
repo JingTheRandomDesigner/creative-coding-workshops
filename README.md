@@ -10,7 +10,7 @@ Draw a shape using 4–8 straight segments and write the commands for a partner 
 
 [Open the Week 4 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week4/)
 
-Work in groups of four on Four Long Lines, Hatching and Knots. Write your own drawing rule, exchange it with another group and compare the two drawings made from your instructions. Use **Review → Download PDF** to save one worksheet per group for Canvas.
+Work in groups of four. Watch the Hatching and Cell demonstrations, then draw on paper. Write your own rules, exchange them with another group and compare the two drawings made from your rules. Add photos and reflections, then select **Export PDF** to save one worksheet per group for Canvas.
 
 ## Week 5 — Describe design with parameters
 
