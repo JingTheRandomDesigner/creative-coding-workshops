@@ -2,9 +2,7 @@
 
 ## Week 1 — Human pen plotter
 
-[Open the Week 1 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week1/)
-
-Draw a shape using 4–8 straight segments and write the commands for a partner to follow. Exchange devices, execute each other’s instructions and compare the results. Use **Print / Save PDF** to export your completed worksheet for Canvas.
+Complete this activity on paper. Draw a shape using 4–8 straight segments, write the G-code and exchange instructions with a partner. Draw each other’s shapes and compare the results.
 
 ## Week 4 — Collaborative drawing
 
@@ -14,15 +12,15 @@ Work in groups of four. Watch the Hatching and Cell demonstrations, then draw on
 
 ## Week 5 — Describe design with parameters
 
-[Open the Week 5 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week5/)
+[Open the Week 5 worksheet (PDF, 4 pages)](https://jingtherandomdesigner.github.io/creative-coding-workshops/week5/Week-5-Parameters-Worksheet-v5.pdf)
 
-Identify how a pattern changes across rows and columns. Change one rule and write up to five steps for a partner to follow. Compare your drawings, then predict and test what happens when you double one parameter. Use **Print / Save PDF** to export your work for Canvas.
+Print double-sided on two A4 sheets. Describe a shape, set a range for each parameter and make a paper slider. Keep the first sheet and exchange the second with a partner to test your drawing instructions.
 
 ## Week 6 — Adjusting parameters in Book of Shapes
 
 [Open the Week 6 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week6/)
 
-Work in pairs to test two controls in [Book of Shapes](https://bookofshapes.com/) or a class Grasshopper definition. Compare four previews, plot one design and examine how a selected detail transfers to paper. Use **Print / Save PDF** to submit one worksheet per pair on Canvas.
+In pairs, choose a pattern from [Book of Shapes](https://bookofshapes.com/) and test two sliders. Compare four previews, refine one design and make a pen plot. Add screenshots or photos and compare a detail on screen and on paper. Select **Export PDF** and submit one PDF per pair on Canvas.
 
 ## Week 8 — Drawing with variable line weight
 
