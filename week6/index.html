@@ -3,254 +3,999 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adjusting parameters in Book of Shapes · Creative Coding</title>
+<title>Book of Shapes · Creative Coding / WEEK 06</title>
+<meta name="description" content="A 90-minute machine drawing workshop for pairs. Describe a pattern, test two sliders, refine the design and make a pen plot.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23174fc5' d='M0 4h40v32H0z'/%3E%3Cpath d='M0 30L20 10l20 20M0 20L20 0l20 20M0 40L20 20l20 20' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f2">
+<meta name="referrer" content="no-referrer">
 <style>
-:root{--ink:#172a31;--muted:#50656e;--blue:#204fc0;--light:#edf3ff;--sheet:#faf9f5;--edge:#cdd7d9;--orange:#b94a13;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif}
-*{box-sizing:border-box}body{background:var(--sheet);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0}
-main{width:min(1190px,92%);margin:auto;padding:34px 0 64px}button,input,textarea,select{font:inherit;color:inherit}
-button,summary,.toggle{cursor:pointer}button{display:inline-flex;justify-content:center;align-items:center;gap:7px;line-height:1.25;background:white;border:1px solid #b8c7cc;border-radius:6px;min-height:38px;padding:9px 14px;font-size:14px;font-weight:620}
-button:hover:enabled{color:var(--blue);border-color:var(--blue);background:#f2f6ff}button.main{background:var(--blue);border-color:var(--blue);color:white;padding:12px 18px}
-button.main:hover:enabled{background:#12388f;color:white}button:disabled{opacity:.45;cursor:default}button.link{color:var(--blue);border:none;background:transparent;padding:6px 0}
-:focus-visible{outline:3px solid #739cff;outline-offset:3px}input:not([type=checkbox],[type=range]),textarea,select{display:block;background:white;border:1px solid #b9c9cf;border-radius:5px;padding:9px;width:100%;margin-top:5px;min-width:0;font-size:16px;font-weight:400}
-textarea{resize:vertical;line-height:1.45}input[type=checkbox],input[type=range]{accent-color:var(--blue)}input[type=checkbox]{width:16px;height:16px;margin:0}
-label{display:block;font-size:14px;font-weight:620}label.toggle{display:inline-flex;align-items:center;gap:7px;font-weight:500}
-h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.038em;line-height:1.1}h1{font-size:clamp(46px,6.1vw,78px)}em{color:var(--blue)}
-h2{font-size:clamp(32px,3.4vw,46px)}h3{font-size:clamp(26px,2.4vw,32px)}p{max-width:78ch}h2+p,h3+p{margin-top:10px}
-.small,small,figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.eyebrow,code,.mono,.readout{font:600 14px/1.4 var(--mono);font-variant-numeric:tabular-nums}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.095em;color:var(--blue)}
-.intro{font-size:18px;color:var(--muted);margin:10px 0 12px}.bar,.row,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread{justify-content:space-between}.bar{gap:15px}.stack{display:grid;gap:15px;align-content:start;min-width:0}
-.two,.three,.layout,.split{display:grid;gap:20px;align-items:start}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.layout{grid-template-columns: minmax(0,2.2fr) minmax(270px,1fr);gap:30px}.split{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:28px}
-.gap{margin-top:18px}.top{margin-top:27px}.rule{border-top:1px solid var(--edge);padding-top:23px;margin-top:26px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);border-block:1px solid #bbcace;margin:12px 0 28px;background:var(--sheet)}
-nav button{background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;justify-content:start;gap:13px;padding:16px 12px;font-size:16px}
-nav button[aria-current=step]{color:var(--blue);border-color:var(--blue)}nav small{margin-left:auto;font-weight:400;font-size:13px}nav button:disabled{opacity:.65}
-#status{font-size:13px;color:#49675e}#status:before{content:'●';margin-right:6px;color:#40856d}#status.warn:before{color:var(--orange)}
-.box{background:#fff;border:1px solid var(--edge);padding:19px;border-radius:9px}.hint{background:var(--light);border-left:3px solid var(--blue);padding:15px 17px;font-size:15px}.warn{color:#983c0f!important}
-.board{border:1px solid #bfced5;border-radius:7px;background:white;min-width:0;overflow:hidden}
-svg{display:block;width:100%;height:auto}svg.play{cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none}svg:focus-visible{outline-offset:-4px}
-h1{font-size:clamp(43px,5.7vw,74px)}nav{margin-top:11px}nav button{padding-inline:9px;gap:8px}button[aria-pressed=true]{background:var(--light);border-color:var(--blue);color:var(--blue)}
-details{border-top:1px solid var(--edge);padding-top:12px}summary{font-weight:650;color:var(--blue);font-size:14px}details[open]>summary{margin-bottom:12px}
-section>p{margin-bottom:21px}.stepTitle{margin-bottom:19px}.eyebrow+h2{margin-top:6px}
-.topbar{margin:6px 0 8px}.tools{padding:11px 13px;gap:8px;background:#fcfdfe;border-bottom:1px solid #d5dee4}.tools button,.tiny{padding:7px 10px;min-height:33px;font-size:13px}
-.plot{background:white;border-radius:7px}.plot svg{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+:root{--bg:#f8f7f2;--paper:#fffefa;--ink:#182e3a;--blue:#174fc5;--slate:#50636f;--line:#c8d1d3;--soft:#eaf0ff;--green:#126d56;--warm:#ad3b1a;--sans:Arial,Helvetica,sans-serif;--serif:Georgia,'Times New Roman',serif;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}html{color-scheme:light;scroll-padding:18px;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}
+button{border:1px solid transparent;line-height:1.25;font-weight:600;padding:10px 15px;min-height:40px;background:none;font-size:14px;border-radius:6px;transition:background-color .12s,border-color .12s;color:var(--ink)}
+button:not(:disabled):hover{color:var(--blue);background:var(--soft);border-color:#adbfec}button:disabled{cursor:default;opacity:.45}
+button.primary{background:var(--blue);color:white;border:1px solid var(--blue)}
+button.primary:not(:disabled):hover{background:#0f3c9e;color:white;border-color:#0f3c9e}
+.outline,.mini{background:var(--paper);border-color:#b5c3c9}.subtle{padding-inline:7px}.mini{font-size:13px;padding:7px 10px;min-height:34px}
+:focus-visible{outline:3px solid #dd792a;outline-offset:3px}h2:focus{outline:none}
+input:not([type=range]),textarea{display:block;min-width:0;width:100%;border:1px solid #aebdc5;background:white;border-radius:5px;padding:11px 12px;font-weight:400;font-size:16px;line-height:1.45;margin-top:6px}
+input::placeholder,textarea::placeholder{color:#687b85}textarea{resize:vertical}
+textarea[readonly],input[readonly]{background:#f2f4f4;color:var(--slate)}label{font-weight:600;font-size:15px;display:block}
+h1,h2,h3,h4,p,figure{margin:0}h1,h2,h3,h4{font:400 1em/1.12 var(--serif);letter-spacing:-.034em}
+h1{font-size:clamp(39px,4.75vw,68px);letter-spacing:-.055em}h1 em{color:var(--blue);font-weight:400}
+h2{font-size:clamp(31px,3vw,42px)}h3{font-size:clamp(24px,2.15vw,31px)}h4{font-size:23px}strong,b{font-weight:600}
+p{max-width:77ch;text-wrap:pretty}p+p{margin-top:10px}
+.wrap{max-width:1248px;margin:0 auto;padding:0 42px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row>*{min-width:0}.between{justify-content:space-between}
+.small,.note{font-size:14px;color:var(--slate);font-weight:400;line-height:1.45}.note{font-size:13px}.mono,.kicker,.brand{font-family:var(--mono)}
+.brand,.kicker,.detail{font-size:12px;letter-spacing:.1em;color:var(--blue);font-weight:700;text-transform:uppercase}
+.brand i{font-style:normal;color:#89979d;padding-inline:7px}.brand{gap:11px}.top{padding-top:20px}.mast{align-items:baseline;margin:14px 0 24px}
+.meta{font-size:13px}.status{font-size:13px;color:var(--green);display:inline-flex;gap:7px;align-items:center}
+.status:before{content:'';width:7px;height:7px;border-radius:100%;background:currentColor}.warning{color:var(--warm)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
+nav button{border-radius:0;display:flex;gap:9px;justify-content:center;align-items:center;padding:13px 8px;min-height:51px;line-height:1.3;font-size:15px}
+nav button .n{font:12px var(--mono);color:var(--blue)}nav button[aria-current=step],.presets button[aria-pressed=true]{color:var(--blue);background:var(--soft);box-shadow:inset 0 -3px var(--blue)}
+nav button.done .n{color:var(--green)}nav button.done .n:after{content:' ✓';font-weight:bold}nav .brief{display:none}
+.intro{margin:32px 0 26px}.intro p,.split h3+p,.between+p,h4+p{margin-top:9px}
+.intro .row.between{gap:12px}.intro .small,.intro p{color:var(--slate)}
+.bottom{margin:30px 0 22px;border-top:1px solid var(--line);padding-top:21px}.bottom button{min-height:44px;font-size:15px}.bottom .primary{padding-inline:24px}
+.split,.demogrid,.labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3vw,50px);align-items:start}
+.demogrid{grid-template-columns:1.22fr 1fr;gap:clamp(20px,2.8vw,40px)}.demogrid>*,.split>*{min-width:0}
+.example{background:var(--paper);border:1px solid #becbd1;overflow:hidden;border-radius:8px;align-self:center}
+.finish{background:var(--soft);padding:22px}.finish p{margin:10px 0 0}#toast{position:fixed;z-index:15;max-width:min(480px,95vw);bottom:18px;left:50%;transform:translateX(-50%);padding:12px 18px;background:var(--ink);border-radius:7px;color:white;font-size:14px;box-shadow:0 2px 12px #0a101526}
 
-[hidden],#report{display:none!important}
-a{color:var(--blue);text-underline-offset:3px}
-h1{font-size:clamp(40px,5.18vw,68px)}
-nav{margin:22px 0 24px}nav button{gap:10px}
-summary{width:fit-content}.chip{background:var(--blue);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font:600 16px var(--mono);flex:none}
-.param{display:grid;grid-template-columns:auto 1.3fr 1.65fr 1fr 1fr;align-items:end;gap:14px}.param .chip{margin-bottom:7px}
-a.main{display:inline-block;background:var(--blue);text-decoration:none;color:white;font-weight:600;font-size:15px;padding:11px 17px;border-radius:6px}
-.sample{max-width:300px;margin:auto}.sample svg{width:100%}.hero{display:grid;grid-template-columns:1fr 260px;align-items:center;gap:22px}.hero p{margin:8px 0}
-.tile{display:grid;gap:10px}.tile.next{outline:2px solid var(--blue)}
-.drop{display:grid;place-items:center;text-align:center;color:var(--muted);border:1px dashed #8fa5b4;background:#fbfcfd;min-height:145px;cursor:pointer;padding:6px;border-radius:5px}
-.drop img{width:100%;height:230px;object-fit:contain}.drop:focus,.drop:hover{border-color:var(--blue);background:var(--light)}
-.pinboard{position:relative;display:block;border:0;margin:auto;width:100%;background:white;cursor:crosshair;padding:0;min-height:0}.pinboard img{width:100%;display:block}.pin{position:absolute;width:9%;aspect-ratio:1;border:3px solid #dc4816;box-shadow:0 0 0 1px white,inset 0 0 0 1px white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-.box{min-width:0}label,.mono,.small,.hint,span,output{overflow-wrap:anywhere}.toggle input{flex-shrink:0}
-#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:6px;padding:14px 18px;z-index:5;max-width:95vw}#notice:empty{display:none}
-dialog{padding:20px;border:none;border-radius:10px;width:min(780px,96vw)}dialog::backdrop{background:#13263ab0}canvas{display:block;width:100%;touch-action:none;border:1px solid var(--edge);cursor:crosshair}
-#strip img{width:100%;height:130px;object-fit:contain}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:850px){.hero,.split,.three{grid-template-columns:1fr}.sample,nav small{display:none}.param{grid-template-columns:1fr 1fr}.param .chip{grid-column:1/-1;margin:0}.four{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){main{padding-top:18px}.two{grid-template-columns:1fr}.box{padding:13px}nav button{font-size:12px;flex-direction:column;align-items:center;padding:10px 1px;gap:3px}.intro{font-size:16px}.drop img{height:175px}.hero{display:block}.bar{gap:7px}}
-@page{size:A4;margin:13mm}
-@media print{main,dialog,#notice{display:none!important}#report{display:block!important}body{background:white;font-size:10pt;color:#111;print-color-adjust:exact}article{break-after:page}article:last-child{break-after:auto}article h2{font-size:22pt;margin:4mm 0}article h3{font-size:16pt;margin:4mm 0}article figure,article .ans{break-inside:avoid}article .two{display:grid;grid-template-columns:1fr 1fr;gap:4mm}article .ans{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:3mm;border-top:1px solid #c9d3dc;padding-top:2mm}article img{width:100%;height:70mm;object-fit:contain}article figcaption{font-size:9pt}article .eyebrow{font-size:9pt}}
-</style></head>
-<body><main>
-<div class="spread"><span class="eyebrow">Creative coding &nbsp; / &nbsp; Machine drawing &nbsp; / &nbsp; Week 06</span><span class="mono">90 min &nbsp;·&nbsp; Pairs</span></div>
-<h1 class="gap">Adjusting parameters in <em>Book of Shapes</em></h1>
-<div class="spread"><p class="intro">How do two controls change a pattern? Which details survive a pen plot?</p><span role="status" id="status"></span></div>
-<details id="details"><summary>Student details, saving and export</summary>
-<div class="two" id="names"></div><div class="row gap">
-<button id="save">Save draft</button><button id="load">Load draft</button><input type="file" id="json" accept=".json" hidden><button id="pdf">Print / Save PDF</button><button id="png">Download previews PNG</button><button class="link" id="clear">Clear this browser’s draft</button></div>
-<p class="small gap">Use one device per pair. Work stays in this browser. Save a draft file before switching computers. On a shared computer, clear the draft after exporting. Submit your PDF through Canvas.</p></details>
-<nav id="nav" aria-label="Workshop steps"></nav>
-<section class="stack">
-<div class="hero"><div>
-<h2>Trace two parameters</h2>
-<p>In Week 5 you wrote a drawing rule. Today you will test an existing rule. Choose one pattern with two independent number controls. Save the original view before you adjust anything.</p>
-<div class="row gap"><a class="main" href="https://bookofshapes.com/" target="_blank" rel="noopener">Open Book of Shapes ↗</a><span class="small">by Nikolaj Sokolowski</span></div>
-<p class="small">Try <a target="_blank" rel="noopener" href="https://bookofshapes.com/patterns/arcs_1/">Rotating Arc Grid</a>, <a target="_blank" rel="noopener" href="https://bookofshapes.com/patterns/string_corners/">String Corners</a> or <a target="_blank" rel="noopener" href="https://bookofshapes.com/patterns/nested_polygons/">Nested Polygons</a>.</p>
-</div><figure class="sample"><svg id="demo" viewBox="0 0 260 178" role="img" aria-label="Four studies of repeated ellipses. The number changes across each row and the angle changes down each column."></svg><figcaption style="text-align:center">Example · count across, angle down</figcaption></figure></div>
-<div class="two"><label>Working environment<select id="mode"><option>Book of Shapes website</option><option>Class Grasshopper definition</option></select></label><div id="source"></div></div>
-<div class="hint" id="guide"></div>
-<div class="box stack" id="params"></div>
-<div id="advice" class="small" role="status"></div>
-<div class="two" id="predict"></div>
-</section>
-<section class="stack" hidden><h2>Generate four variations</h2>
-<p>Keep the view, scale, other inputs and random seed fixed. Change only one control between captures. Bring in each result as a screenshot or sketch. Click a frame to upload, drop an image on it, or focus it and paste.</p>
-<div class="hint spread"><b>1 → 2 &nbsp; / &nbsp; Switch operators &nbsp; / &nbsp; 4 → 3</b><span id="turn"></span></div>
-<div class="two" id="grid"></div>
-<div class="spread"><span class="small">Across a row, A changes. Down a column, B changes.</span><button id="png2">Download previews PNG</button></div>
-</section>
-<section class="stack" hidden><h2>Explain what changed</h2>
-<p>Locate the same gap, overlap or repeated shape in each preview. Where does its appearance change? Where does it stay the same?</p>
-<div class="four" id="strip"></div><div class="two" id="horizontal"></div><div id="vertical"></div><div id="rule"></div></section>
-<section class="stack" hidden><h2>Choose and plot one drawing</h2>
-<p>Set a visual goal. Select a preview and click the detail that best supports your choice. Compare it with another version before plotting.</p>
-<div class="split"><div class="stack"><div id="goal"></div><div class="two" id="choices"></div><div class="box"><div id="pinarea"></div><p id="pinhint" class="small gap"></p></div><div id="reason"></div></div>
-<div class="stack box"><h3>Plot settings</h3><div id="settings" class="hint"></div>
-<p>Restore these values in your source and save a copy. Record the final size on paper.</p>
-<div class="two" id="size"></div>
-<b>Inspect the toolpath</b><div class="stack" id="checks"></div>
-<p class="small">Use the class plotting workflow. Plot one small drawing and label it with the preview number. The worksheet does not send commands to the plotter.</p></div></div></section>
-<section class="stack" hidden><h2>Compare screen and paper</h2>
-<p>Find the detail you marked. Did the pen preserve it? If the drawing is queued, record your prediction, save your draft and return after plotting.</p>
-<div class="two"><figure class="box stack"><h3>On screen</h3><div id="finalview"></div><div id="onscreen"></div></figure><div class="box stack"><h3>On paper</h3>
-<label>Plot status<select id="plotstate"><option>Queued</option><option>Plotted</option></select></label><div id="forecast"></div><div id="photo" class="stack"></div><div id="paper"></div></div></div>
-<div id="adjust"></div>
-<div class="hint"><b>Submit one PDF per pair on Canvas.</b> Include four labelled previews and a photo of the labelled pen plot. Keep the original plot for hand-in.<p id="pending" class="gap"></p></div>
-<div class="row"><button class="main" id="finish">Print / Save PDF</button><button id="backup">Save draft</button><button id="addnames">Student details</button></div></section>
-<div class="spread rule"><button id="prev">← Back</button><span class="eyebrow" id="count"></span><button class="main" id="next">Next →</button></div>
+.symbols,#paper{display:none}
+.ic{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;vertical-align:-.15em;width:17px;height:17px}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:#0f3c9e}
+a.out{white-space:nowrap}
+a .ic{width:15px;height:15px;margin-left:3px;stroke-width:2}
+.more{position:relative}
+#choices{position:absolute;right:0;top:calc(100% + 6px);z-index:8;background:var(--paper);border:1px solid var(--line);border-radius:7px;width:206px;padding:5px;box-shadow:0 6px 20px #182e3a1a}
+#choices button{width:100%;text-align:left;font-weight:400}
+#choices #reset,.remove{color:var(--warm)}
+footer{display:flex;justify-content:space-between;gap:14px;font-size:13px;line-height:1.5;color:var(--slate);margin-bottom:32px}
+footer span:first-child{white-space:nowrap}
+.activity>h3,.finish{border-top:1px solid var(--line);padding-top:25px;margin-top:30px}
+.activity>h3+p{color:var(--slate);margin:9px 0 20px;max-width:88ch}
+.intro p{max-width:89ch}
+.partners,.finalrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.case{display:flex;flex-direction:column;gap:17px}
+.case .upload{display:flex;flex-direction:column;flex:1}
+.first{align-items:stretch}
+.first .example{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+.example-heading{padding:17px 21px 0}
+.example-heading .row{gap:15px}
+.example-heading h3{font-size:clamp(22px,2vw,28px)}
+.example-heading a{color:var(--ink);text-decoration:none}.example-heading a:hover{color:var(--blue)}
+.example-heading a svg{color:var(--blue);margin-left:5px;width:17px;height:17px}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center;padding:3px 25px 4px 16px;flex:1}
+#spokes{color:var(--ink);width:100%;height:clamp(185px,16.5vw,224px)}
+.ranges label{display:flex;align-items:baseline;gap:6px}
+.ranges em{color:var(--blue);font:italic 20px var(--serif)}
+.ranges output{margin-left:auto;font:14px var(--mono);color:var(--blue)}
+.ranges input+label{margin-top:18px}
+input[type=range]{display:block;margin:4px 0 0;cursor:pointer;width:100%;min-width:0;padding:0;accent-color:var(--blue);height:23px}
+input[type=range]:disabled{cursor:default;opacity:.6}
+.presets{display:flex;border-block:1px solid var(--line);background:#f2f5f6}
+.presets button{flex:1;padding:9px 3px;font-size:14px;border-radius:0;color:var(--slate)}
+.caption{padding:12px 20px 14px}
+.caption .note{display:block;margin-top:2px}
+.headrow,.testhead,.phototools,.decide,.rangeheads,#markTools,#markTools label,.dialogbtns{display:flex;align-items:center;gap:10px}
+.headrow,.testhead,.rangeheads,#markTools{justify-content:space-between}
+.headrow{margin-bottom:10px;align-items:baseline}
+.headrow b{font-size:15px}
+.headrow span,.micro,small,.room{font-size:14px;color:var(--slate);font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+.micro{margin-top:9px}
+#hintReuse{display:block;margin-top:6px}
+.zone,.previewimg{background:var(--paper);min-height:171px;border:1.5px dashed #92a7b3;border-radius:8px;display:grid;place-items:center;overflow:hidden;flex:1;position:relative}
+.zone.drag{background:var(--soft);border-color:var(--blue)}
+.dropInner{padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:11px}
+.dropIcon svg{width:33px;height:31px;stroke-width:1.35;display:block;color:var(--blue)}
+.dropActions{justify-content:center}
+.zone.present,.previewimg:has(img){border:0;border-radius:6px;background:#ebeeeb}
+.previewimg{color:var(--slate);font-size:14px}
+.imagebox{position:relative;display:block;width:max-content;max-width:100%;margin:auto;overflow:hidden}
+.imagebox img{display:block;width:auto;height:auto;max-width:100%;max-height:335px;user-select:none}
+.imagebox svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+.imagebox[role=button]{cursor:crosshair}
+.imagebox[role=button]:focus-visible{outline-offset:-3px}
+.phototools{gap:5px;justify-content:flex-end;margin:8px 0 3px;flex-wrap:wrap}
+.phototools button{font-size:13px;padding:6px 8px;min-height:32px}
+.phototools .capture{margin-right:auto}.phototools svg{margin-right:6px}
+.sliderrow{display:grid;grid-template-columns:34px 2.25fr repeat(3,minmax(0,1fr));gap:13px;align-items:end;margin-top:11px}
+.sliderrow .letter{height:47px;display:grid;place-content:center;color:var(--blue);font:600 15px var(--mono)}
+.sliderrow label,.testrow label,.finalrow label{min-width:0;font-size:14px;overflow-wrap:anywhere}
+.sliderrow:nth-child(2) .colname{display:none}
+.grid-table{margin-bottom:22px}
+.dropActions{gap:9px}
+.dropActions button,.phototools button{white-space:normal}
+#cameraBox{width:min(630px,94vw)}
+#cameraBox video{display:block;margin:0 auto;width:100%;max-height:52vh;object-fit:contain;background:#182e3a}
+#cameraBox p{padding:15px 22px;color:var(--slate)}
+#cameraBox .dialogbtns{gap:8px}
+#cameraBox .dialogbtns button{flex:0 1 auto}
+@media(max-width:520px){
+ .dropActions{width:100%;gap:8px}
+ .dropActions button{font-size:14px;padding:10px 12px}
+ #cameraBox .dialogbtns{justify-content:center}
+ #cameraBox .dialogbtns button{padding:9px 11px}
+}
+@media(max-width:465px){
+ .dropActions button{width:min(100%,260px)}
+ .phototools{justify-content:flex-start}
+ .phototools .capture{margin-right:0}
+}
+input[aria-invalid=true]{border-color:var(--warm);background:#fff8f5}
+.error{color:var(--warm);font-size:14px;margin-top:6px;font-weight:400}
+.error:empty{display:none}
+.testcard{background:var(--paper);padding:21px 22px 17px;border:1px solid var(--line);border-top:3px solid var(--blue)}
+.testhead{flex-wrap:wrap}.testhead b{overflow-wrap:anywhere}
+.testrow{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:23px;align-items:end;margin-top:13px}
+.rangeheads{font:12px var(--mono);color:var(--slate);margin-top:3px}
+#tests{align-items:stretch}
+#observations{row-gap:24px}
+#onScreenVals{max-width:75%;text-align:right}#observations .field{margin-top:13px;font-weight:500}
+#observations article,.compare article{min-width:0;border-top:1px solid var(--line);padding-top:16px}
+#observations article .headrow{margin:0}
+.target{font:13px/1.5 var(--mono);color:var(--blue);margin:4px 0 13px;overflow-wrap:anywhere}
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.compare .imagebox img{max-height:200px}
+.decide{margin-top:23px;flex-wrap:wrap;margin-bottom:12px}
+.decide label{display:flex;align-items:center;gap:9px}
+.decide select{background:white;color:var(--ink);padding:9px 30px 9px 10px;border:1px solid #aebdc5;border-radius:5px;font-size:15px}
+.finalrow{margin:19px 0}
+#markTools{margin-top:8px;gap:16px}
+#markTools label{flex:1;white-space:nowrap}
+#markTools input{max-width:200px}
+#markTools .subtle{font-size:13px;color:var(--blue)}
+.plotsteps{max-width:95ch;line-height:1.5;margin:14px 0 0;color:var(--slate);padding-left:21px}
+.plotsteps li{padding-left:5px}.plotsteps li+li{margin-top:9px}
+.plotsteps li::marker{color:var(--blue);font-weight:bold}
+.plotsteps b,.plotsteps strong{color:var(--ink)}
+.measures{display:grid;grid-template-columns:1fr 1fr 2fr;gap:18px;margin:0 0 24px}
+.results{row-gap:18px}
+.results .zone,.results .previewimg{min-height:244px}
+.results .imagebox img{max-height:410px}
+.finish{border:0;padding:22px}
+.finish p{max-width:92ch}
+body:has(dialog[open]){overflow:hidden}
+dialog{max-height:90dvh;width:min(535px,94vw);border:none;border-radius:10px;color:var(--ink);background:var(--paper);padding:0}
+dialog::backdrop{background:#0c202bd4}
+dialog h3{padding:18px 24px;font-size:25px;border-bottom:1px solid var(--line)}
+#modText{padding:20px 24px;color:var(--slate);font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+.dialogbtns{justify-content:flex-end;padding:0 24px 22px;flex-wrap:wrap}
+@media(max-width:1000px){
+ .wrap{padding-inline:24px}.demogrid{grid-template-columns:1.06fr 1fr}
+ nav button{font-size:14px;padding:11px 4px;gap:5px}
+ .demo{gap:14px;padding-inline:12px 17px}.ranges label{font-size:14px}
+ .example-heading{padding-inline:15px}.example-heading .row{gap:10px}.presets button{font-size:13px}
+}
+@media(max-width:800px){
+ nav .brief{display:inline}nav .full{display:none}nav button{flex-direction:column;gap:3px;font-size:14px}
+ .intro{margin:24px 0 20px}.meta{display:none}.mast{margin:13px 0 19px}
+ .demogrid{grid-template-columns:1fr;gap:22px}.demo{padding:8px 26px;gap:25px}
+ .caption .note{display:inline}.sliderrow{gap:8px}
+ .compare{gap:15px}.testrow{gap:13px;grid-template-columns:minmax(0,1fr) 85px}
+ .testcard{padding:16px}
+}
+@media(max-width:680px){
+ .wrap{padding-inline:17px}.split{grid-template-columns:minmax(0,1fr);gap:24px}.top{padding-top:13px;gap:7px}
+ .brand{font-size:10px;gap:5px}.brand svg{width:21px}.brand i{padding-inline:0}
+ .status{display:none}.topbuttons{gap:4px}.topbuttons button{font-size:12px;min-height:34px;padding:6px}
+ #choices{right:-48px;width:187px}#choices button{font-size:14px;min-height:41px}
+ h1{font-size:clamp(31px,8.8vw,47px)}h2{font-size:29px}h3{font-size:24px}
+ nav button{font-size:12px;min-height:50px;padding:6px 2px}.intro p,.small,body{font-size:15px}
+ .bottom .primary{padding:10px 13px}.bottom button{font-size:14px;padding:8px 10px}.bottom .small{display:none}
+ .detail{font-size:11px}
+ .activity>h3,.finish{margin-top:22px;padding-top:19px}
+ .example-heading{padding:13px 13px 0;gap:8px}.example-heading .row{gap:10px}
+ .demo{gap:10px;padding:6px 13px 9px 8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #spokes{height:auto}.ranges label{font-size:12px;gap:3px}.ranges output{font-size:12px}.ranges em{font-size:16px}.ranges input+label{margin-top:9px}
+ .presets button{font-size:12px;padding-inline:2px}.caption{padding:12px;font-size:14px}.caption .note{display:block}
+ .sliderrow{grid-template-columns:23px repeat(3,minmax(0,1fr));gap:11px}
+ .sliderrow label:nth-child(2){grid-column:2/-1}.sliderrow label:nth-child(3){grid-column:2}
+ .sliderrow:nth-child(2) .colname{display:inline}.sliderrow+.sliderrow{margin-top:18px}
+ .sliderrow input:not([type=range]){padding-inline:9px}
+ .compare{grid-template-columns:minmax(0,1fr);gap:16px}.compare .previewimg{min-height:139px}
+ .decide{gap:8px}.decide label{font-size:14px}.decide select{padding:7px}
+ .measures{grid-template-columns:1fr 1fr;gap:15px}.measures label:nth-child(3){grid-column:1/3}
+ .results .zone,.results .previewimg{min-height:180px}.results{gap:19px}
+ .partners{gap:12px}.finalrow{gap:14px}
+ footer{flex-direction:column-reverse;gap:9px}
+ dialog h3{padding:14px 16px;font-size:22px}#modText{padding:14px 16px}.dialogbtns{padding:0 16px 16px}
+}
+@media(max-width:360px){
+ .brand svg{display:none}nav button{font-size:11px}.topbuttons button{padding-inline:5px;font-size:11px}
+ .example-heading h3{font-size:20px}.kicker{font-size:10px}.example-heading .row{gap:5px}
+ .demo{grid-template-columns:1fr;gap:3px;padding-inline:15px}.ranges label{font-size:14px}
+ #spokes{height:135px}.dropActions{gap:6px}.dropActions button{padding:8px}
+}
+
+@page{size:A4 portrait;margin:13mm}
+@media print{
+ body{font-size:10pt;background:white;color:black}header,main,dialog,#toast,.symbols{display:none!important}
+ #paper{display:block!important}#paper article{break-before:page}#paper article:first-child{break-before:auto}
+ #paper h2{font-size:22pt;margin:3mm 0 6mm}#paper h3{font-size:14pt;margin:4mm 0 2mm}
+ #paper p{font-size:10pt;margin:2mm 0;white-space:normal;color:#222;overflow-wrap:anywhere}
+ #paper .figures{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#paper .figures>div{min-width:0}
+ #paper .imagebox img{max-height:115mm;max-width:100%}#paper .figures img{max-height:68mm}
+ #paper .imagebox{border:1px solid #ddd;break-inside:avoid}#paper .blank{height:36mm;border:1px dashed #aaa}
+ #paper table{margin:6mm 0;border-collapse:collapse;width:100%;table-layout:fixed}
+ #paper th,#paper td{padding:3mm 1mm;border:1px solid #bbc3d1;overflow-wrap:anywhere;font-size:9pt;text-align:left}
+}
+</style>
+
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m4 19 5-5 3 3 5-6 4 4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11H2V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+</svg>
+<header class="wrap">
+ <div class="row between top">
+  <div class="row brand"><svg width="28" height="25" viewBox="0 0 28 25" aria-hidden="true"><path d="M1 23L7 2M6 23L12 2M11 23L17 2M16 23L22 2M21 23L27 2" stroke="currentColor" stroke-width="2.4"/></svg><span>Creative Coding <i>/</i> WEEK 06</span></div>
+  <div class="row topbuttons">
+   <span id="save" class="status" role="status">Opening draft…</span>
+   <div class="more"><button class="subtle" type="button" id="options" aria-expanded="false" aria-controls="choices">Drafts</button>
+    <div id="choices" hidden>
+     <button id="backup">Save editable copy</button>
+     <button id="print">Print worksheet</button>
+     <button id="reset">Clear worksheet…</button>
+    </div>
+   </div>
+   <button class="outline pdf" type="button">Export PDF</button>
+  </div>
+ </div>
+ <div class="row between mast"><h1>Book of <em>Shapes</em></h1><span class="mono small meta">90 min &nbsp; / &nbsp; In pairs</span></div>
+ <nav aria-label="Workshop sections" id="stages"></nav>
+</header>
+<main class="wrap">
+ <noscript>Open the downloaded file in a browser with JavaScript enabled to complete this worksheet.</noscript>
+ <section class="activity" id="step1">
+  <div class="intro">
+   <div class="row between"><h2 tabindex="-1">Describe one pattern</h2><span class="mono detail">20 min</span></div>
+   <p>Choose a line pattern with at least two sliders on <a class="out" href="https://bookofshapes.com/" target="_blank" rel="noopener noreferrer">Book of Shapes<svg class="ic"><use href="#i-ext"/></svg></a>. Capture the original pattern and its settings as Preview 1.</p>
+  </div>
+  <div class="demogrid first">
+   <div class="example">
+    <div class="example-heading row between">
+     <div class="row"><span class="kicker">Example</span><h3><a href="https://bookofshapes.com/patterns/radial_spokes/" target="_blank" rel="noopener noreferrer">Radial Spokes<svg class="ic"><use href="#i-ext"/></svg></a></h3></div>
+     <button class="mini" id="resetDemo" aria-label="Reset the example">Reset</button>
+    </div>
+    <div class="demo"><svg id="spokes" viewBox="-110 -110 220 220" role="img" aria-label="A radial spoke diagram"></svg>
+     <div class="ranges">
+      <label for="count">Spoke count <em>n</em><output for="count" id="countN"></output></label>
+      <input type="range" id="count" min="12" max="96" step="1" value="36">
+      <label for="radius">Outer radius <em>R</em><output for="radius" id="radiusN"></output></label>
+      <input type="range" id="radius" min="80" max="350" step="2.7" value="296">
+     </div>
+    </div>
+    <div class="presets" role="group" aria-label="Radial Spokes examples"><button data-preset="16,188">Original</button><button data-preset="36,188">More spokes</button><button data-preset="36,296">Longer spokes</button></div>
+    <div class="caption small">Try the sliders to change the number and length of the lines. <span class="note">Based on Nikolaj Sokolowski’s Radial Spokes.</span></div>
+   </div>
+   <div class="case">
+    <div class="partners">
+    <label>Partner 1<input id="p1" data-field maxlength="50" autocomplete="off" placeholder="Full name"></label>
+    <label>Partner 2<input id="p2" data-field maxlength="50" autocomplete="off" placeholder="Full name"></label>
+   </div>
+    <label class="field">Pattern title<input data-field id="caseTitle" maxlength="50" placeholder="Name of your chosen pattern"></label>
+    <div class="upload" data-image="img1" data-label="Preview 1" data-sub="Original"></div>
+   </div>
+  </div>
+  <h3>Define two parameters</h3>
+  <p>Enter each slider’s name and starting value. Choose a range that includes that value and stays within the slider’s limits.</p>
+  <div class="grid-table" id="parameters"></div>
+  <label class="field">What repeats, and how? Use both slider names and starting values.<textarea id="description" data-field rows="2" maxlength="180" placeholder="For example, setting Spoke Count to 16 and Outer Radius to 188 gives 16 evenly spaced lines that end 188 units from the centre."></textarea></label>
+ </section>
+ <section class="activity" id="step2" hidden>
+  <div class="intro">
+  <div class="row between"><h2 tabindex="-1">Exchange and execute</h2><span class="mono detail">20 min</span></div>
+  <p class="guidance">Partner 1 sets a test value for A. Partner 2 sets one for B. Predict the effect, then try each other’s settings on <a class="out" href="https://bookofshapes.com/" rel="noopener noreferrer" target="_blank">Book of Shapes<svg class="ic"><use href="#i-ext"/></svg></a>.</p>
+  </div>
+  <div id="tests" class="split"></div>
+  <h3>Compare four previews</h3>
+  <p>Keep the other sliders fixed. Capture each pattern with its settings and note what changed from Preview 1.</p>
+  <div id="observations" class="split"></div>
+ </section>
+ <section class="activity" id="step3" hidden>
+  <div class="intro">
+  <div class="row between"><h2 tabindex="-1">Choose and refine</h2><span class="mono detail">20 min</span></div>
+  <p class="guidance">Compare the spacing, rhythm and contrast in Previews 2–4.</p>
+  </div>
+  <div class="compare" id="compareGrid"></div>
+  <div class="decide"><label>We prefer <select data-field id="prefer" aria-label="Preferred preview"></select></label><label>to <select id="compare" data-field aria-label="Comparison preview"></select></label><label for="why">because</label></div>
+  <textarea id="why" data-field rows="2" maxlength="180" placeholder="Which detail makes this version work better?" aria-label="Reason for your preference"></textarea>
+  <h3>Final pattern</h3>
+  <p>Refine one slider at a time. Record the final values and circle one feature to check on paper.</p>
+  <div class="split results">
+   <div>
+    <label class="field">Drawing title<input id="title" data-field maxlength="50" placeholder="Title your variation"></label>
+    <div id="finalValues"></div>
+    <button class="outline" id="reuse">Use preferred preview and values</button>
+    <small id="hintReuse">Use this if your preferred preview is already final.</small>
+   </div>
+   <div><div class="upload" data-image="final" data-label="Final design" data-sub="Preview or sketch"></div>
+   <p class="micro">Click or tap the image to circle a detail. Use the arrow keys to move the circle.</p>
+   <div id="markTools" hidden><label>Circle size <input id="markSize" aria-label="Circle radius" type="range" min="3" max="33" value="10"></label><button id="unmark" class="subtle">Clear circle</button></div></div>
+  </div>
+ </section>
+ <section class="activity" id="step4" hidden>
+  <div class="intro">
+  <div class="row between"><h2 tabindex="-1">Plot and compare</h2><span class="mono detail">30 min</span></div>
+  <ol class="plotsteps">
+   <li><b>Export the SVG.</b> Choose <strong>Download SVG</strong> in Book of Shapes. In Rhino, set units to millimetres and use <a class="out" href="https://docs.mcneel.com/rhino/8/help/en-us/fileio/scalable%20vector%20graphics_svg_import_export.htm" target="_blank" rel="noopener noreferrer">File &gt; Import<svg class="ic"><use href="#i-ext"/></svg></a>. Import as curves, remove duplicates and scale to fit the paper.</li>
+   <li><b>Make one pen plot.</b> Generate G-code with the class script. Check the toolpath and drawing area in the sender. Plot, write both names, the case title and final values on the back, then photograph the front.</li>
+  </ol>
+  </div>
+  <div class="measures"><label class="field">Width (mm)<input id="width" data-field inputmode="decimal" maxlength="12" placeholder="Width"></label><label class="field">Height (mm)<input id="height" data-field inputmode="decimal" maxlength="12" placeholder="Height"></label><label class="field">Pen<input id="pen" data-field maxlength="50" placeholder="Type and tip size"></label></div>
+  <div class="split results">
+   <div id="originalFinal"></div>
+   <div class="upload" data-image="photo" data-label="On paper" data-sub="Photo of the plot"></div>
+   <label class="field">How did the circled detail change on paper?<textarea data-field id="change" rows="3" maxlength="180"></textarea></label>
+   <label class="field">What would you adjust next time?<textarea data-field id="next" rows="3" maxlength="180"></textarea></label>
+  </div>
+  <div class="finish"><h3>Canvas submission</h3>
+  <p>Submit one PDF per pair with your answers, four labelled previews, final settings and plot photo. Keep your drawing for class.</p></div>
+ </section>
+ <div class="row between bottom"><button id="prev" class="outline">← Back</button><span id="pageLabel" class="mono small"></span><button class="primary" id="nextStep"></button></div>
+ <footer><span>Creative Coding &nbsp; / &nbsp; WEEK 06</span><span id="privacy">Your work stays in this browser. Save an editable copy to continue elsewhere.</span></footer>
 </main>
-<dialog id="sketch"><h3 id="sketchtitle">Sketch</h3><p class="small">Draw with a mouse, trackpad or stylus.</p><canvas width="1200" height="780" class="gap" id="pad"></canvas><div class="spread gap"><div class="row"><button id="undo">Undo</button><button id="erase">Clear sketch</button></div><div class="row"><button id="cancel">Cancel</button><button class="main" id="use">Use sketch</button></div></div></dialog>
-<div id="notice" role="status"></div><div id="report"></div>
-<script>
+<dialog id="modal" aria-labelledby="modTitle"><form method="dialog"><h3 id="modTitle"></h3><div id="modText"></div><div class="dialogbtns"><button class="outline" value="cancel">Cancel</button><button id="proceed" class="primary" value="ok"></button></div></form></dialog>
+<dialog id="cameraBox" aria-labelledby="cameraTitle">
+ <h3 id="cameraTitle">Take a photo</h3>
+ <video id="liveCamera" autoplay playsinline muted hidden></video>
+ <p id="cameraHelp" class="small" role="status"></p>
+ <div class="dialogbtns"><button type="button" id="cancelPhoto">Cancel</button><button type="button" id="pickPhoto" class="outline">Upload a screenshot or photo</button><button type="button" id="snap" class="primary" disabled>Capture</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="paper"></div>
+<script id="seed" type="application/json">{"key":"bos-sm2715-2026-workshop"}</script>
+<script>/* Offline A4 submission export. Draw each sheet locally and embed the JPEG in a PDF. */
+window.makeWorkshopPDF = async function ({ fields: f = {}, images = {}, mark = null } = {}) {
+  const W = 794, H = 1123, M = 48, span = W - M * 2;
+  const blue = '#174fc5', ink = '#182e3a', grey = '#4d6570', rule = '#c5d1d6', pale = '#eaf0ff';
+  const canvas = document.createElement('canvas');
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) throw new Error('Canvas unavailable. Use Print instead.');
+  ctx.scale(2, 2);
+  ctx.textBaseline = 'top';
+  const family = 'Arial, "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans CJK SC", sans-serif';
+  const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim() || '—';
+  const font = (s, b) => { ctx.font = (b ? 700 : 400) + ' ' + s + 'px ' + family; };
+  function txt(v, x, y, size = 15, bold = false, color = ink, align = 'left') {
+    ctx.textAlign = align; ctx.fillStyle = color; font(size, bold); ctx.fillText(clean(v), x, y);
+  }
+  function fill(x, y, w, h, color = pale) {
+    ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
+  }
+  function line(y, x = M, w = span, c = rule) { fill(x, y, w, 1, c); }
+  function textBox(v, x, y, w, h, size = 16, bold = false, color = ink, middle = false) {
+    const words = clean(v).split(' ');
+    let lines, dy;
+    for (;; size -= 0.5) {
+      font(size, bold);
+      lines = []; dy = size * 1.28;
+      let part = '';
+      for (const word of words) {
+        const test = part ? part + ' ' + word : word;
+        if (ctx.measureText(test).width <= w) { part = test; continue; }
+        if (part) lines.push(part);
+        part = '';
+        for (const ch of word) {
+          if (ctx.measureText(part + ch).width > w && part) { lines.push(part); part = ''; }
+          part += ch;
+        }
+      }
+      if (part) lines.push(part);
+      if (lines.length * dy <= h || size <= 6) break;
+    }
+    if (middle) y += (h - lines.length * dy) / 2;
+    lines.forEach((s, i) => txt(s, x, y + i * dy, size, bold, color));
+  }
+  const label = (v, x, y) => txt(v, x, y, 12, true, blue);
+  function pair(name, value, x, y, w, h, size = 17) {
+    label(name, x, y); textBox(value, x, y + 22, w, h - 22, size);
+  }
+  function page(n, title) {
+    fill(0, 0, W, H, '#ffffff');
+    txt('Creative Coding     /     WEEK 06     /     MACHINE DRAWING', M, 41, 13, true, blue);
+    txt('BOOK OF SHAPES', W - M, 41, 13, true, blue, 'right');
+    line(69, M, span, blue);
+    txt('0' + n, M, 91, 34, true, blue);
+    txt(title, M + 63, 91, 34, true);
+    pair('PARTNER 1', f.p1, M, 155, 330, 70, 16);
+    pair('PARTNER 2', f.p2, M + 358, 155, 340, 70, 16);
+    line(230);
+    line(1055);
+    textBox(f.caseTitle, M, 1067, 535, 24, 13, true, grey);
+    txt(n + '   /   4', W - M, 1067, 13, true, blue, 'right');
+  }
+  function table(y, titles, widths, rows, rowH = 55) {
+    fill(M, y, span, 36);
+    let x = M;
+    titles.forEach((s, i) => {
+      txt(s, x + 9, y + 11, 13, true, blue);
+      rows.forEach((r, j) => textBox(r[i], x + 9, y + 36 + j * rowH + 2, widths[i] - 17, rowH - 4, 15, i < 2, ink, true));
+      x += widths[i];
+    });
+    rows.forEach((r, j) => line(y + 36 + (j + 1) * rowH));
+  }
+  async function picture(key, x, y, w, h, marker = null) {
+    const src = images[key];
+    fill(x, y, w, h, '#f5f7f7');
+    ctx.strokeStyle = rule; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
+    if (!src) {
+      txt('No image added', x + w / 2, y + h / 2 - 7, 14, false, grey, 'center');
+      return;
+    }
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('Image could not be read. Replace it and try again.'));
+      img.src = src;
+    });
+    const s = Math.min((w - 2) / img.naturalWidth, (h - 2) / img.naturalHeight);
+    const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+    const ix = x + (w - iw) / 2, iy = y + (h - ih) / 2;
+    ctx.drawImage(img, ix, iy, iw, ih);
+    if (marker) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.beginPath();
+      ctx.arc(ix + iw * marker.x, iy + ih * marker.y, Math.min(iw, ih) * (marker.r || 0.09), 0, Math.PI * 2);
+      ctx.lineWidth = 5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#db2e24'; ctx.stroke(); ctx.restore();
+    }
+    img.removeAttribute('src');
+  }
+  const pages = [];
+  async function finish() {
+    pages.push(await new Promise((resolve, reject) => canvas.toBlob(
+      b => b ? resolve(b) : reject(new Error('Could not render the PDF. Use Print instead.')),
+      'image/jpeg', 0.925
+    )));
+  }
+  page(1, 'Describe one pattern');
+  pair('SELECTED PATTERN', f.caseTitle, M, 255, span, 78, 22);
+  txt('Two parameters', M, 347, 21, true);
+  table(386, ['ID', 'Slider name', 'Min', 'Start', 'Max', 'Test'],
+    [42, 264, 98, 98, 98, 98],
+    ['a','b'].map(k => [k.toUpperCase(), ...['Name', 'Min', 'Start', 'Max', 'Test'].map(t => f[k + t])]), 64);
+  pair('WHAT REPEATS AND HOW?', f.description, M, 587, span, 158, 18);
+  line(768);
+  label('REFERENCE    /    RADIAL SPOKES', M, 791);
+  txt('Nikolaj Sokolowski, Book of Shapes', W - M, 791, 13, false, grey, 'right');
+  [[16, 188], [36, 188], [36, 296]].forEach(([n, r], k) => {
+    const cx = M + (k + 0.5) * span / 3, cy = 904, radius = 70 * r / 296;
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.1; ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = i * 2 * Math.PI / n;
+      ctx.moveTo(cx, cy); ctx.lineTo(cx + radius * Math.cos(a), cy + radius * Math.sin(a));
+    }
+    ctx.stroke();
+    txt('n = ' + n + '       R = ' + r, cx, 993, 14, true, blue, 'center');
+  });
+  txt('n = spoke count            R = outer radius', W / 2, 1023, 13, false, grey, 'center');
+  await finish();
+
+  page(2, 'Exchange and execute');
+  const settings = [['Start','Start'],['Test','Start'],['Start','Test'],['Test','Test']];
+  for (let i = 0; i < 4; i++) {
+    const x = M + (i % 2) * 359, y = 252 + Math.floor(i / 2) * 400;
+    const [a, b] = settings[i];
+    txt('Preview ' + (i + 1), x, y, 17, true, blue);
+    txt(['Original','Partner 2 adjusts A','Partner 1 adjusts B','Both adjust A and B'][i],
+      x + 339, y + 2, 13, true, grey, 'right');
+    textBox('A = ' + clean(f['a' + a]) + '      B = ' + clean(f['b' + b]), x, y + 26, 339, 21, 14);
+    await picture('img' + (i + 1), x, y + 51, 339, 231);
+    textBox(i ? f['obs' + (i + 1)] : 'Original pattern with both starting values.', x, y + 297, 339, 90, 14.5, false, i ? ink : grey);
+  }
+  await finish();
+
+  page(3, 'Choose and refine');
+  const preview = v => /^preview\b/i.test(String(v)) ? clean(v) : 'Preview ' + clean(v);
+  textBox(preview(f.prefer) + ' over ' + preview(f.compare), M, 253, span, 37, 22, true, blue);
+  textBox(f.why, M, 294, span, 111, 17);
+  line(418);
+  pair('DRAWING TITLE', f.title, M, 443, 365, 84, 18);
+  pair('FINAL A', (f.aName ? clean(f.aName)+' = ' : '') + clean(f.aFinal), M + 386, 443, 145, 84, 16);
+  pair('FINAL B', (f.bName ? clean(f.bName)+' = ' : '') + clean(f.bFinal), M + 547, 443, 151, 84, 16);
+  await picture('final', M, 536, span, 473, mark);
+  txt(mark ? 'Final pattern with the selected detail circled.' : 'Final pattern', M, 1021, 14, false, grey);
+  await finish();
+
+  page(4, 'Plot and compare');
+  pair('DRAWING TITLE', f.title, M, 251, 335, 76, 17);
+  pair('WIDTH (mm)', f.width, M + 354, 251, 102, 76, 16);
+  pair('HEIGHT (mm)', f.height, M + 467, 251, 102, 76, 16);
+  pair('PEN', f.pen, M + 580, 251, 118, 76, 15);
+  await picture('photo', M, 338, span, 411);
+  pair('HOW DID THE CIRCLED DETAIL CHANGE ON PAPER?', f.change, M, 778, span, 123, 16);
+  line(910);
+  pair('WHAT WOULD YOU ADJUST NEXT TIME?', f.next, M, 929, span, 117, 16);
+  await finish();
+  canvas.height = canvas.width = 1;
+
+  const bytes = new TextEncoder(), parts = [], offsets = [0];
+  let length = 0;
+  const add = chunk => {
+    const p = typeof chunk === 'string' ? bytes.encode(chunk) : chunk;
+    parts.push(p); length += p.size ?? p.byteLength;
+  };
+  const object = (id, ...chunks) => {
+    offsets[id] = length; add(id + ' 0 obj\n'); chunks.forEach(add); add('\nendobj\n');
+  };
+  add('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  object(2, '<< /Type /Pages /Count 4 /Kids [3 0 R 6 0 R 9 0 R 12 0 R] >>');
+  const drawing = 'q\n595.276 0 0 841.890 0 0 cm\n/Img Do\nQ\n';
+  pages.forEach((jpeg, i) => {
+    const n = 3 + i * 3;
+    object(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.890] /Resources << /XObject << /Img ' + (n + 1) + ' 0 R >> >> /Contents ' + (n + 2) + ' 0 R >>');
+    object(n + 1, '<< /Type /XObject /Subtype /Image /Width ' + W*2 + ' /Height ' + H*2 + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.size + ' >>\nstream\n', jpeg, '\nendstream');
+    object(n + 2, '<< /Length ' + drawing.length + ' >>\nstream\n', drawing, 'endstream');
+  });
+  const start = length;
+  add('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n');
+  offsets.slice(1).forEach(n => add(String(n).padStart(10, '0') + ' 00000 n \n'));
+  add('trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+};
+</script>
+<script>(()=>{
 'use strict';
-const $=s=>document.getElementById(s),els=s=>Array.from(document.querySelectorAll(s)),set=(id,t)=>$(id).textContent=t;
-function el(p,tag,t='',cl=''){const n=document.createElement(tag);n.className=cl;n.textContent=t;(typeof p==='string'?$(p):p).append(n);return n}
-function btn(p,t,fn){const b=el(p,'button',t);b.onclick=fn;return b}
-const stages=['Trace','Generate','Compare','Plot','Review'],times=[15,25,15,25,10],order=[1,2,4,3],titles=['','Original','Only A changed','Only B changed','Both changed','Labelled pen plot'];
-const blank=()=>({version:'BookOfShapes-6',fields:{},shots:{},mark:null,step:0});
-let d=blank(),db,infoTimer;
-function msg(t){set('notice',t);clearTimeout(infoTimer);infoTimer=setTimeout(()=>set('notice',''),4800)}
-const fields={},v=k=>String(fields[k].value).trim(),num=i=>String(i).padStart(2,'0');
-function bind(k,n){fields[k]=n;n.oninput=()=>{d.fields[k]=n.type==='checkbox'?n.checked:n.value;if(k==='pick'){d.mark=null;resetChecks()}if(['width','height'].includes(k))resetChecks();refresh();save()};return n}
-function field(p,k,title,rows=0,ph=''){let l=el(p,'label');el(l,'span',title);let n=bind(k,el(l,rows?'textarea':'input'));n.placeholder=ph;if(rows)n.rows=rows;return n}
-function choose(k,t){const s=bind(k,el(el('choices','label',t),'select'));['Select…',1,2,3,4].forEach((x,i)=>s.add(new Option(i?'Preview '+i:x,i||'')))}
-for(let i=0;i<4;i++){let n=i%2?13:6;for(let j=0;j<n;j++){let e=document.createElementNS('http://www.w3.org/2000/svg','ellipse');for(let [k,x] of Object.entries({cx:0,cy:0,rx:42,ry:15,stroke:i===0?'#172a31':'#204fc0',fill:'none',transform:'translate('+(65+i%2*130)+' '+(44+Math.floor(i/2)*89)+') rotate('+(j*(i<2?4:13)-28)+')'}))e.setAttribute(k,x);$('demo').append(e)}}
-const nav=stages.map((s,i)=>{let b=btn('nav','',()=>go(i));el(b,'span',num(i+1),'eyebrow');el(b,'span',s);el(b,'small',times[i]+' min');return b});
-field('names','name','Your name');field('names','partner','Partner’s name');bind('mode',$('mode'));field('source','source','Example name, URL or filename');
-for(const a of ['A','B']){let r=el('params','div','','param');el(r,'span',a,'chip');field(r,a,'Name and unit',0,a==='A'?'e.g. Count':'e.g. Angle (°)');field(r,a+'wire','Control location');field(r,a+'0','Original value');field(r,a+'1','Test value');field('predict',a+'pred','Changing '+a+' alone will…',2,'Predict a visible change and where it will occur.')}
-field('horizontal','c12','1 and 2 · What did A change at the original B value?',3);
-field('horizontal','c34','3 and 4 · Does A have the same effect at the test B value?',3);
-field('vertical','cB','Compare 1 with 3, then 2 with 4. What does B control? Which prediction did the results confirm or change?',3);
-field('rule','rule','One rule all four drawings share',2);
-field('goal','goal','Visual goal',0,'e.g. A dense centre with an open edge');
-choose('pick','Chosen preview');choose('other','Compared with');
-field('reason','why','Why does your chosen detail support the goal better?',3);
-for(let k of ['width','height']){let n=field('size',k,k==='width'?'Width (mm)':'Height (mm)');n.type='number';n.min='0.01';n.step='any'}
-const checks=['No duplicate strokes','No stray lines','All marks inside the paper'];
-checks.forEach((t,i)=>{let l=el('checks','label','','toggle');bind('ok'+i,el(l,'input')).type='checkbox';el(l,'span',t)});
-function resetChecks(){checks.forEach((_,i)=>fields['ok'+i].checked=d.fields['ok'+i]=false)}
-bind('plotstate',$('plotstate'));field('onscreen','screen','Describe the marked detail',3);field('forecast','forecast','Prediction while queued',2);
-field('paper','paper','What appeared on paper?',3);field('adjust','adjust','What would you adjust next, and why?',2);
+const $=x=>document.getElementById(x),all=(s,root=document)=>Array.from(root.querySelectorAll(s));
+const icon=name=>'<svg class="ic" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+const pristine='<!doctype html>\n'+document.documentElement.outerHTML;
+const seed=JSON.parse($('seed').textContent),key=seed.key;
+let stage=1,mark=null,images={},busy=0,db=null,rev=0,alarm=0,toastId=0,working=false;
+const shorts=['Describe','Exchange','Refine','Plot'],titles=['Describe one pattern','Exchange and execute','Choose and refine','Plot and compare'],order=[['Start','Start'],['Test','Start'],['Start','Test'],['Test','Test']];
+const shots=['img1','img2','img3','img4','final','photo'];
+const clamp=(n,l,h)=>Math.min(h,Math.max(l,n));
+const val=k=>$(k).value.trim();
+const num=k=>/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(val(k)) && Number.isFinite(+val(k))?+val(k):NaN;
+const E=(tag,t)=>{let a=document.createElement(tag);if(t!==undefined)a.textContent=t;return a};
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>$('toast').hidden=true,4800)}
+function confirmBox(title,content,action){
+ const d=$('modal');if(d.open)return Promise.resolve(false);
+ $('modTitle').textContent=title;$('modText').textContent=content;$('proceed').textContent=action;
+ return new Promise(r=>{d.returnValue='';d.addEventListener('close',()=>r(d.returnValue==='ok'),{once:true});d.showModal()});
+}
+function track(el){el.style.setProperty('--amount',((+el.value-+el.min)/(+el.max-+el.min))*100+'%')}
+function demo(){
+ const n=+$('count').value,R=+$('radius').value;
+ $('countN').value=n;$('radiusN').value=Math.round(R*10)/10;
+ let rays='<circle r="2"/>';
+ for(let i=0;i<n;i++){
+  let a=i*2*Math.PI/n,x=Math.sin(a)*R*.292,y=-Math.cos(a)*R*.292;
+  rays+='<line x2="'+x+'" y2="'+y+'"/><circle cx="'+x+'" cy="'+y+'" r="1.65"/>';
+ }
+ $('spokes').innerHTML='<g fill="currentColor" stroke="currentColor" stroke-width="1.15">'+rays+'</g>';
+ $('spokes').setAttribute('aria-label',n+' spokes with outer radius '+R);
+ ['count','radius'].forEach(k=>track($(k)));
+ all('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===n+','+R));
+}
+function preset(str){[$('count').value,$('radius').value]=str.split(',');demo()}
+demo();$('count').oninput=$('radius').oninput=demo;$('resetDemo').onclick=()=>preset('36,296');
+all('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
+function fld(id,opts=''){return '<input data-field id="'+id+'" '+opts+'>'}
+const numberField=(id)=>fld(id,'maxlength="12" inputmode="decimal" placeholder="—"');
+const codes=['a','b'];
+for(let [i,t] of titles.entries()){
+ let b=E('button');b.innerHTML='<span class="n">0'+(i+1)+'</span><span class="full">'+t+'</span><span class="brief">'+shorts[i]+'</span>';b.onclick=()=>changeStage(i+1);b.setAttribute('aria-controls','step'+(i+1));$('stages').append(b);
+}
+for(let k of codes){
+ let id=k.toUpperCase(),partner=k==='a'?1:2,example=k==='a'?'Spoke count':'Outer radius';
+ let fields=['Name','Min','Start','Max'].map((s,i)=>'<label><span class="colname">'+['Slider name','Min','Start','Max'][i]+'</span>'+(i===0?fld(k+s,'maxlength="40" placeholder="e.g. '+example+'"'):numberField(k+s))+'</label>').join('');
+ $('parameters').insertAdjacentHTML('beforeend','<div class="sliderrow"><div class="letter">'+id+'</div>'+fields+'</div>');
+ $('tests').insertAdjacentHTML('beforeend','<div class="testcard"><div class="testhead"><b id="'+k+'ident">'+id+'</b><span class="kicker">Partner '+partner+' sets '+id+'</span></div><div class="testrow"><div><span class="room" id="'+k+'original"></span><input type="range" min="0" max="100" step="any" id="'+k+'bar" aria-label="Test value for '+id+'"><div class="rangeheads" id="'+k+'ends"></div></div><label>Test value'+numberField(k+'Test')+'</label></div><div class="error" id="'+k+'TestWarn"></div></div>');
+ $('finalValues').insertAdjacentHTML('beforeend','<label class="field"><span id="'+k+'finalLabel">Final '+id+'</span>'+numberField(k+'Final')+'<div class="error" id="'+k+'FinalWarn"></div></label>');
+ $(k+'bar').oninput=e=>{
+   let v=Number(e.target.value);
+   const ints=['Min','Max','Start'].every(s=>Number.isInteger(num(k+s)));
+   $(k+'Test').value=ints?String(Math.round(v)):String(+v.toPrecision(6));
+   onInput($(k+'Test'));
+ };
+}
+for(let k of codes){let x=E('div');x.className='error';x.id=k+'rangeWarn';$('parameters').append(x)}
+$('finalValues').className='finalrow';
+for(let i=1;i<=4;i++){
+ const role=['Original','Partner 2 changes A','Partner 1 changes B','Both change A and B'][i-1];
+ const headline='<div class="headrow"><b>Preview '+i+'</b><span>'+role+'</span></div><div class="target" data-target="'+i+'"></div>';
+ const note=i===1?'<p class="micro">Both sliders use their starting values.</p>':'<label class="field">What changed from Preview 1?<textarea rows="2" data-field maxlength="100" id="obs'+i+'"></textarea></label>';
+ $('observations').insertAdjacentHTML('beforeend','<article>'+headline+'<div class="upload" data-image="img'+i+'" data-title="Preview '+i+'"></div>'+note+'</article>');
+ if(i!==1)$('compareGrid').insertAdjacentHTML('beforeend','<article><b>Preview '+i+'</b><div class="target" data-target="'+i+'"></div><div class="previewimg" id="thumb'+i+'"></div></article>');
+}
+['prefer','compare'].forEach(id=>{$(id).add(new Option('Choose…',''));for(let i=2;i<=4;i++)$(id).add(new Option('Preview '+i,i))});
+const fields=all('[data-field]');
+for(let el of all('#parameters input')){
+ let k=el.id[0].toUpperCase();
+ el.setAttribute('aria-label',k+' '+el.parentElement.querySelector('span').textContent);
+}
+function getData(){
+ return {fields:Object.fromEntries(fields.map(el=>[el.id,el.value])),images:{...images},mark:mark?{...mark}:null,stage};
+}
+function fill(data){
+ for(let el of fields){let value=data?.fields?.[el.id];el.value=typeof value==='string'?value.slice(0,el.maxLength>0?el.maxLength:25):''}
+ images={};
+ for(let k of shots){let src=data?.images?.[k];if(typeof src==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(src))images[k]=src}
+ mark=images.final&&data?.mark&&['x','y','r'].every(k=>Number.isFinite(data.mark[k]))?{...data.mark}:null;
+ $('markSize').value=mark?mark.r*100:10;
+ update();renderImages();changeStage([1,2,3,4].includes(data?.stage)?data.stage:1,false);
+}
+function status(s,ok=true){$('save').textContent=s;$('save').title=s;$('save').classList.toggle('warning',!ok&&s==='Session only')}
+function fallback(){status('Session only',false);$('privacy').textContent='Browser storage is unavailable. Use “Save editable copy” before closing.'}
+function save(){
+ if(!db){fallback();return}
+ let revision=rev;
+ try{
+  const tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put(getData(),key);
+  tx.oncomplete=()=>{if(revision===rev)status('Saved in this browser')};
+  tx.onabort=()=>{fallback();toast('Draft could not be saved. Save an editable copy before leaving.')};
+ }catch(e){fallback()}
+}
+function dirty(){rev++;clearTimeout(alarm);if(db){status('Saving…',false);alarm=setTimeout(save,280)}else fallback()}
+function restore(){
+ fill(seed.data);
+ let version=rev;
+ try{
+  const req=indexedDB.open('sm2715_shapes_v1',1);
+  req.onupgradeneeded=()=>{req.result.createObjectStore('drafts')};
+  req.onsuccess=()=>{
+   db=req.result;
+   let read=db.transaction('drafts').objectStore('drafts').get(key);
+   read.onsuccess=()=>{if(version!==rev){save();return}if(read.result){fill(read.result);status('Saved in this browser')}else status('Autosave on')};
+   read.onerror=fallback;
+  };
+  req.onerror=req.onblocked=fallback;
+ }catch(e){fallback()}
+}
+window.addEventListener('pagehide',()=>{if(rev)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rev)save()});
+function setInvalid(el,v){el.setAttribute('aria-invalid',String(!!v))}
+function checkValues(){
+ let problems=[];
+ for(let k of codes){
+  let lo=num(k+'Min'),hi=num(k+'Max'),st=num(k+'Start'),id=k.toUpperCase(),issue='';
+  for(let t of ['Min','Max','Start']){
+   const el=$(k+t),bad=val(k+t)&&!Number.isFinite(num(k+t));
+   setInvalid(el,bad);if(bad)issue='Enter numbers for Min, Start and Max.';
+  }
+  if(!issue&&lo>=hi){issue='Min must be less than Max.';setInvalid($(k+'Max'),true)}
+  if(!issue&&(st<lo||st>hi)){issue='Start must be within your range.';setInvalid($(k+'Start'),true)}
+  $(k+'rangeWarn').textContent=issue?id+' — '+issue:'';
+  if(issue)problems.push('01 · '+id+' — '+issue);
+  for(let t of ['Test','Final']){
+   let x=num(k+t),msg='';
+   if(val(k+t)){
+    if(!Number.isFinite(x))msg='Enter a number.';
+    else if(x<lo||x>hi)msg='Use a value within the range.';
+    else if(t==='Test'&&x===st)msg='Try a different value from Start.';
+   }
+   setInvalid($(k+t),msg);$(k+t+'Warn').textContent=msg;
+   if(msg)problems.push((t==='Test'?'02':'03')+' · '+id+' — '+msg);
+  }
+ }
+ for(let el of [$('width'),$('height')]){
+  let bad=val(el.id)&&!(num(el.id)>0);
+  setInvalid(el,bad);
+  if(bad)problems.push('04 · Enter a positive '+el.id+' in millimetres.');
+ }
+ return [...new Set(problems)]
+}
+function varName(k){return val(k+'Name')||k.toUpperCase()}
+function setting(i){
+ return codes.map((k,j)=>{const t=order[i-1][j];return varName(k)+' = '+(val(k+t)||'—')+' ('+t.toLowerCase()+')'}).join('     /     ');
+}
+function update(){
+ const issues=[...checkValues(),...missing()];
+ all('#stages button').forEach((btn,i)=>{
+   const code='0'+(i+1),done=!issues.some(note=>note.startsWith(code));
+   btn.classList.toggle('done',done);
+   btn.setAttribute('aria-label',code+' '+titles[i]+(done?', complete':''));
+ });
+ for(let k of codes){
+  const name=val(k+'Name'),id=k.toUpperCase(),bar=$(k+'bar');
+  $(k+'ident').textContent=id+(name?' · '+name:'');
+  $(k+'finalLabel').textContent='Final '+id+(name?' · '+name:'');
+  $(k+'original').textContent='Start '+(val(k+'Start')||'—');
+  const min=num(k+'Min'),max=num(k+'Max');
+  bar.disabled=!(min<max&&Number.isFinite(max-min));
+  if(!bar.disabled){
+   bar.min=min;bar.max=max;bar.step=['Min','Max','Start'].every(t=>Number.isInteger(num(k+t)))?'1':'any';
+   bar.value=val(k+'Test')||val(k+'Start')||String(min);
+  }
+  track(bar);
+  $(k+'ends').replaceChildren(E('span',val(k+'Min')||'Min'),E('span',val(k+'Max')||'Max'));
+ }
+ all('[data-target]').forEach(x=>x.textContent=setting(+x.dataset.target));
+ for(let k of ['prefer','compare'])for(let o of $(k).options)o.disabled=!!o.value&&o.value===val(k==='prefer'?'compare':'prefer');
+ $('reuse').disabled=!(val('prefer')&&images['img'+val('prefer')]);
+ if($('onScreenVals'))$('onScreenVals').textContent=codes.map(k=>varName(k)+' = '+(val(k+'Final')||'—')).join('  /  ');
+}
+function onInput(el){
+ if(el===undefined)return;
+ update();dirty()
+}
+fields.forEach(el=>el.addEventListener('input',()=>onInput(el)));
+function changeStage(n,move=true){
+ stage=n;
+ all('.activity').forEach((x,i)=>x.hidden=i!==stage-1);
+ all('nav button').forEach((b,i)=>{b.classList.toggle('active',i+1===n);if(i+1===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('pageLabel').textContent='0'+n+' / 04';$('prev').disabled=n===1;
+ $('nextStep').textContent=n===4?'Export PDF':titles[n]+' →';
+ update();
+ if(move){
+  window.scrollTo(0,0);
+  document.querySelector('#step'+stage+' h2').focus({preventScroll:true});dirty()
+ }
+}
+$('nextStep').onclick=()=>stage===4?makePDF():changeStage(stage+1);
+$('prev').onclick=()=>changeStage(Math.max(1,stage-1));
+let pasteFocus=null;
+function positionMark(host){
+ const svg=host.querySelector('svg');if(!svg)return;
+ svg.replaceChildren();if(!mark)return;
+ let w=host.clientWidth,h=host.clientHeight;if(w*h<1)return;
+ for(const stroke of ['white','#db2e24']){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  for(let [k,v] of Object.entries({cx:w*mark.x,cy:h*mark.y,r:Math.min(w,h)*mark.r,fill:'none',stroke,'stroke-width':stroke==='white'?4.5:2.6}))c.setAttribute(k,v);
+  svg.append(c);
+ }
+}
+function drawMark(){
+ $('markTools').hidden=!mark;track($('markSize'));all('[data-marked]').forEach(positionMark)
+}
+function setMark(x,y){mark={x:clamp(x,0,1),y:clamp(y,0,1),r:Number($('markSize').value)/100};drawMark();dirty()}
+$('markSize').oninput=()=>{if(mark)setMark(mark.x,mark.y)};
+$('unmark').onclick=()=>{mark=null;drawMark();dirty()};
+const ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(e=>positionMark(e.target))):null;
+function picture(k,caption,editable=false,print=false){
+ const box=E('div');box.className='imagebox';
+ const pic=new Image();pic.alt=caption;pic.draggable=false;box.append(pic);
+ if(k==='final'){
+  box.dataset.marked='';box.append(document.createElementNS('http://www.w3.org/2000/svg','svg'));
+  pic.onload=()=>positionMark(box);if(!print)ro?.observe(box);
+  if(editable){
+   box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Circle a detail in the final image. Press Enter to add a circle or use arrow keys.');
+   box.onclick=e=>{let r=box.getBoundingClientRect();setMark((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+   box.onkeydown=e=>{
+    let x=mark?.x??.5,y=mark?.y??.5;
+    if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Enter',' '].includes(e.key))return;
+    e.preventDefault();setMark(x+(e.key==='ArrowRight'?.02:e.key==='ArrowLeft'?-.02:0),y+(e.key==='ArrowDown'?.02:e.key==='ArrowUp'?-.02:0));
+   };
+  }
+ }
+ pic.src=images[k];return box
+}
+window.addEventListener('resize',drawMark);
+function readFile(file){
+ return new Promise((resolve,reject)=>{
+  const src=URL.createObjectURL(file),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(src);reject(new Error('Choose a readable JPEG, PNG or WebP image.'))};
+  im.onload=()=>{
+   try{
+    const W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,2200/Math.max(W,H));
+    const canvas=E('canvas');canvas.width=Math.max(1,Math.round(W*s));canvas.height=Math.max(1,Math.round(H*s));
+    const c=canvas.getContext('2d');c.fillStyle='white';c.fillRect(0,0,canvas.width,canvas.height);
+    c.imageSmoothingQuality='high';c.drawImage(im,0,0,canvas.width,canvas.height);
+    const result=canvas.toDataURL('image/jpeg',.935);
+    if(!result.startsWith('data:image/jpeg;'))throw Error('Please use a smaller image.');
+    resolve(result);canvas.width=1;
+   }catch(e){reject(new Error('This image could not be read. Try a smaller JPEG or PNG.'))}
+   finally{URL.revokeObjectURL(src)}
+  };
+  im.src=src;
+ })
+}
+async function addFile(k,file){
+ if(!file)return;
+ if(file.size>45*1024*1024||!/^(image\/(jpeg|png|webp|heic|heif|avif|gif|bmp)|)$/i.test(file.type)){toast('Choose an image under 45 MB, preferably JPEG, PNG or WebP.');return}
+ if(busy||working){toast('Please wait for the current operation to finish.');return}
+ busy++;status('Processing image…',false);
+ try{
+   const src=await readFile(file);images[k]=src;if(k==='final')mark=null;
+   renderImages();dirty();toast(k==='final'?'Image added. Tap a detail to circle it.':'Image added.');
+ }catch(e){toast(e.message);if(db)status('Autosave on');else fallback()}
+ finally{busy--}
+}
+// Only open a camera after a user explicitly selects the photo button.
+let cameraSession=null;
+function stopCamera(){
+ const session=cameraSession;if(!session)return;
+ cameraSession=null;
+ session.stream?.getTracks().forEach(track=>track.stop());
+ const video=$('liveCamera');video.pause();video.srcObject=null;video.hidden=true;
+ $('snap').disabled=true;
+}
+function closeCamera(){
+ stopCamera();if($('cameraBox').open)$('cameraBox').close();
+}
+$('cameraBox').addEventListener('close',()=>{if(!$('cameraBox').open)stopCamera()});
+$('cameraBox').addEventListener('cancel',stopCamera);
+$('cancelPhoto').onclick=closeCamera;
+window.addEventListener('pagehide',closeCamera);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraSession)closeCamera()});
+async function openCamera(k,label,upload){
+ if(cameraSession||$('cameraBox').open)return;
+ const box=$('cameraBox'),video=$('liveCamera'),help=$('cameraHelp'),snap=$('snap');
+ const session={stream:null};cameraSession=session;
+ $('cameraTitle').textContent='Take a photo · '+label;
+ help.textContent='Allow camera access to take a photo.';
+ snap.disabled=true;snap.hidden=false;video.hidden=true;
+ $('pickPhoto').onclick=()=>{closeCamera();upload.click()};
+ snap.onclick=()=>{
+  if(cameraSession!==session||!video.videoWidth||video.readyState<2)return;
+  try{
+   const canvas=E('canvas'),scale=Math.min(1,2200/Math.max(video.videoWidth,video.videoHeight));
+   canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
+   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+   const img=canvas.toDataURL('image/jpeg',.935);
+   if(!img.startsWith('data:image/jpeg;'))throw Error('Invalid image');
+   closeCamera();images[k]=img;if(k==='final')mark=null;
+   renderImages();dirty();toast(k==='final'?'Photo added. Tap a detail to circle it.':'Photo added.');
+  }catch(e){help.textContent='Unable to take a photo. Try again or upload a saved image.'}
+ };
+ box.showModal();
+ function unavailable(){
+  if(cameraSession!==session)return;
+  stopCamera();snap.hidden=true;
+  help.textContent='The camera is unavailable. Check camera permissions or upload a saved image.';
+ }
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)return unavailable();
+  const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});
+  if(cameraSession!==session||!box.open){stream.getTracks().forEach(t=>t.stop());return}
+  session.stream=stream;
+  stream.getVideoTracks().forEach(track=>track.addEventListener('ended',unavailable,{once:true}));
+  video.srcObject=stream;video.hidden=false;
+  await video.play();
+  if(cameraSession!==session)return;
+  snap.disabled=false;help.textContent='Frame your image, then select Capture.';
+ }catch(e){unavailable()}
+}
 
-
-const pair=i=>[v('A'+((i-1)%2)),v('B'+(i>2?1:0))];
-const label=i=>pair(i).map((x,j)=>{let a=j?'B':'A';return (v(a)||a)+' = '+(x||'…')}).join('  ·  ');
-const signature=i=>JSON.stringify([v('mode'),v('source'),v('A'),v('B'),...pair(i)]);
-const stale=i=>d.shots[i]&&signature(i)!==d.shots[i].signature;
-const imageSrc=i=>d.shots[i]?.src;
-const photoValid=()=>!!imageSrc(5)&&d.shots[5].ref===v('pick')&&d.shots[5].signature===signature(+v('pick'));
-function record(i,src){
-if(imageSrc(i)&&src&&!confirm('Replace this image?'))return;
-if(!src)delete d.shots[i];else d.shots[i]={src,signature:signature(i===5?+v('pick'):i),ref:v('pick')};
-if(+v('pick')===i){d.mark=null;resetChecks()}
-refresh();save()}
-const getImage=src=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
-async function accept(i,file){
-if(!file||!/^image\/(jpeg|webp|png|gif|bmp)$/i.test(file.type))return msg('Choose a PNG, JPEG or WebP screenshot.');
-let url=URL.createObjectURL(file);
-try{const im=await getImage(url),r=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);record(i,c.toDataURL('image/jpeg',.94))}
-catch{msg('Could not read the image. Try a PNG screenshot.')}finally{URL.revokeObjectURL(url)}}
-const tiles={};
-for(let i=1;i<=5;i++){
-let root=i===5?$('photo'):el('grid','div','','box tile');
-let h=el(root,'div','','row');if(i<5)el(h,'span',i,'chip');el(h,'b',titles[i]);let desc=el(root,'div','','mono');
-let file=el(root,'input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;file.onchange=()=>{accept(i,file.files[0]);file.value=''};
-let area=btn(root,'',()=>file.click());area.className='drop';area.setAttribute('aria-label','Upload '+(i===5?'plot':'preview '+i));area.ondragover=e=>e.preventDefault();area.ondrop=e=>{e.preventDefault();accept(i,e.dataTransfer.files[0])};area.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();accept(i,e.clipboardData.files[0])}};
-let bar=el(root,'div','','row');btn(bar,'Upload',()=>file.click());if(i<5)btn(bar,'Sketch',()=>sketch(i));
-let del=btn(bar,'Remove',()=>{if(confirm('Remove this image?'))record(i,null)}),warning=el(root,'div','','small warn');
-let verify=btn(root,'Confirm image matches settings',()=>{d.shots[i].signature=signature(i);refresh();save()});verify.hidden=true;
-tiles[i]={root,area,desc,del,warning,verify}}
-const pad=$('pad'),g=pad.getContext('2d');let strokes=[],drawing=false,slot;
-function redraw(){g.fillStyle='#fff';g.fillRect(0,0,pad.width,pad.height);g.strokeStyle='#172a31';g.lineWidth=4;g.lineJoin=g.lineCap='round';for(let s of strokes){g.beginPath();g.moveTo(...s[0]);for(let p of s)g.lineTo(...p);g.stroke()}}
-function sketch(i){slot=i;strokes=[];drawing=false;redraw();set('sketchtitle','Preview '+i+' · '+titles[i]);$('sketch').showModal()}
-function point(e){let r=e.currentTarget.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
-function draw(e){if(drawing){let [x,y]=point(e);strokes.at(-1).push([x*pad.width,y*pad.height]);redraw()}}
-pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);drawing=true;strokes.push([]);draw(e)};pad.onpointermove=draw;pad.onpointerup=pad.onpointercancel=()=>drawing=false;
-$('undo').onclick=()=>{strokes.pop();redraw()};$('erase').onclick=()=>{strokes=[];redraw()};$('cancel').onclick=()=>$('sketch').close();
-$('use').onclick=()=>{if(!strokes.length)return;$('sketch').close();record(slot,pad.toDataURL())};
-function preview(host,src,alt){if(host.dataset.src===src)return;host.replaceChildren();host.dataset.src=src||'';if(src){let im=el(host,'img');im.src=src;im.alt=alt}else host.textContent=alt}
-function detail(host,editable){
-let i=+v('pick'),src=imageSrc(i);
-if(host.image!==src||!host.firstChild){
-host.image=src;host.replaceChildren();
-if(!src){el(host,'p','Choose a preview with an image in Step 4.','small');return}
-let b=el(host,editable?'button':'div','','pinboard');let im=el(b,'img');im.alt='Preview '+i;im.onload=()=>b.style.maxWidth=(510*im.naturalWidth/im.naturalHeight)+'px';im.src=src;
-if(editable){b.setAttribute('aria-label','Mark a detail. Use arrow keys to adjust.');b.onclick=e=>{d.mark=e.detail?point(e):[.5,.5];refresh();save()};b.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();let p=d.mark||[.5,.5];let j=/Left|Right/.test(e.key)?0:1;p[j]=Math.max(0,Math.min(1,p[j]+(/Left|Up/.test(e.key)?-.01:.01)));d.mark=p;refresh();save()}}
-el(b,'span','','pin')}
-let pin=host.querySelector('.pin');if(pin){pin.hidden=!d.mark;if(d.mark){pin.style.left=d.mark[0]*100+'%';pin.style.top=d.mark[1]*100+'%'}}}
-const badValue=a=>v(a+'0')&&v(a+'1')&&(v(a+'0')===v(a+'1')||Number(v(a+'0'))===Number(v(a+'1')));
+function mountUpload(root){
+ const k=root.dataset.image,label=root.dataset.label||root.dataset.title,sub=root.dataset.sub;
+ if(root.dataset.label){
+  let top=E('div');top.className='headrow';let strong=E('b',label);strong.className='upload-title';top.append(strong,E('span',sub));root.append(top)
+ }
+ const zone=E('div');zone.className='zone';zone.tabIndex=0;zone.setAttribute('aria-label',label+' image area');
+ const file=E('input');file.hidden=true;file.type='file';file.accept='image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif';file.setAttribute('aria-label',label+' image');
+ const handle=e=>{addFile(k,e.target.files?.[0]);e.target.value=''};
+ file.onchange=handle;
+ const cam=E('input');cam.type='file';cam.hidden=true;cam.accept='image/*';cam.setAttribute('capture','environment');cam.onchange=handle;cam.setAttribute('aria-label','Camera for '+label);
+ const drop=E('div');drop.className='dropInner';
+ const art=E('div');art.className='dropIcon';art.innerHTML=icon('camera');
+ const actions=E('div');actions.className='row dropActions';
+ const photoBtn=E('button','Take a photo'),fileBtn=E('button','Upload a screenshot or photo');
+ photoBtn.className='primary';fileBtn.className='outline';
+ photoBtn.setAttribute('aria-label','Take a photo for '+label);
+ fileBtn.setAttribute('aria-label','Upload a screenshot or photo for '+label);
+ photoBtn.onclick=()=>{
+  if(working||busy)return toast('Please wait until the current operation finishes.');
+  if(window.matchMedia('(pointer: coarse)').matches)cam.click();
+  else openCamera(k,label,file);
+ };
+ fileBtn.onclick=()=>file.click();
+ actions.append(photoBtn,fileBtn);
+ drop.append(art,actions,E('span',k==='photo'?'Or drop or paste a photo of your plot.':k==='final'?'Or drop or paste your final design.':'Or drop or paste the pattern and its settings.'));
+ drop.lastChild.className='small';
+ zone.onkeydown=e=>{if(e.target===zone&&(e.key==='Enter'||e.key===' ')){e.preventDefault();file.click()}};
+ zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag')});
+ zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));
+ zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');addFile(k,e.dataTransfer.files[0])});
+ root.addEventListener('focusin',()=>pasteFocus=root);
+ root.addEventListener('pointerenter',()=>pasteFocus=root);
+ const controls=E('div');controls.className='phototools';
+ const remove=E('button','Remove');remove.className='remove subtle';
+ remove.setAttribute('aria-label','Remove image for '+label);
+ remove.onclick=async()=>{
+   if(busy||working)return;
+   if(!await confirmBox('Remove image?','The image for '+label+' will be removed from your draft.','Remove'))return;
+   delete images[k];if(k==='final')mark=null;renderImages();dirty()
+ };
+ controls.append(remove);root.append(zone,file,cam,controls);
+ root.render=()=>{
+  const yes=!!images[k];controls.hidden=!yes;
+  photoBtn.className=yes?'capture outline':'primary';
+  fileBtn.className='outline';
+  const buttonHolder=yes?controls:actions;
+  buttonHolder.prepend(photoBtn,fileBtn);
+  zone.classList.toggle('present',yes);
+  zone.replaceChildren(yes?picture(k,label,k==='final'):drop);
+ };
+}
+all('.upload').forEach(mountUpload);
+function renderImages(){
+ all('.imagebox[data-marked]').forEach(box=>ro?.unobserve(box));
+ all('.upload').forEach(x=>x.render());
+ for(let i of [2,3,4])$('thumb'+i).replaceChildren(images['img'+i]?picture('img'+i,'Preview '+i):'Add in Exchange');
+ $('originalFinal').innerHTML='<div class="headrow"><b>On screen</b><span id="onScreenVals"></span></div><div class="previewimg"></div>';
+ $('originalFinal').lastElementChild.append(images.final?picture('final','Final design'):'Add in Refine');
+ update();drawMark()
+}
+document.addEventListener('paste',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ const f=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));if(!f)return;
+ const zones=all('#step'+stage+' .upload');
+ const target=zones.includes(pasteFocus)?pasteFocus:zones.find(x=>!images[x.dataset.image]);
+ if(!target){toast('Select an image area first.');return}
+ e.preventDefault();addFile(target.dataset.image,f);pasteFocus=null
+});
+document.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>e.preventDefault());
+$('reuse').onclick=async()=>{
+ const i=+val('prefer');if(!images['img'+i])return;
+ if((images.final||val('aFinal')||val('bFinal'))&&!await confirmBox('Use Preview '+i+'?','This replaces the final image, circle and final values.','Use this preview'))return;
+ images.final=images['img'+i];mark=null;
+ codes.forEach((k,j)=>$(k+'Final').value=val(k+order[i-1][j]));renderImages();dirty();toast('Preview '+i+' copied. Circle a detail in the final image.')
+};
+function opts(show){$('choices').hidden=!show;$('options').setAttribute('aria-expanded',show)}
+$('options').onclick=()=>opts($('choices').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('#options'))opts(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('choices').hidden){opts(false);$('options').focus()}});
+function download(blob,filename){
+ const u=URL.createObjectURL(blob);const a=E('a');a.href=u;a.download=filename;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)
+}
+function filename(){return 'Book-of-Shapes-'+(val('title')||val('caseTitle')||'Workshop').replace(/[\x00-\x1f/\\:*?"<>|]/g,'').replace(/\s+/g,'-').slice(0,55)}
+$('backup').onclick=()=>{
+ if(busy)return toast('Please wait for the image to finish loading.');
+ let content=JSON.stringify({key:key.split(':')[0]+':'+Date.now()+'-'+Math.random().toString(36).slice(2),data:getData()}).replace(/</g,'\\u003c');
+ const saved=pristine.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/,(_,open,end)=>open+content+end);
+ download(new Blob([saved],{type:'text/html;charset=utf-8'}),filename()+'-editable.html');toast('Reopen the downloaded HTML file to continue editing.');
+};
+$('reset').onclick=async()=>{
+ if(busy||working)return;
+ if(!await confirmBox('Clear this worksheet?','This removes both partners’ answers and images from this browser draft. Save an editable copy first if you want to keep them.','Clear worksheet'))return;
+ fill({});preset('36,296');dirty();save();window.scrollTo(0,0);toast('Worksheet cleared.')
+};
 function missing(){
-let m=[];const req=(keys,t)=>{if(keys.split(' ').some(k=>!v(k)))m.push(t)};
-req('name partner','both names');req('source A B Awire Bwire A0 A1 B0 B1 Apred Bpred','parameters and predictions');
-if(['A','B'].some(badValue))m.push('different test values');
-if(order.some(i=>!imageSrc(i)||stale(i)))m.push('four verified previews');
-req('c12 c34 cB rule','comparisons');req('goal pick other why','selection and reason');
-if(v('pick')===v('other')&&v('pick'))m.push('a different comparison');
-if(!d.mark)m.push('marked detail');if(!(v('width')>0&&v('height')>0))m.push('paper dimensions');
-if(checks.some((_,i)=>!fields['ok'+i].checked))m.push('toolpath checks');
-if(v('plotstate')==='Queued'||!photoValid())m.push('labelled plot photo');
-req('screen paper adjust','screen and paper observations');return m}
-const figures=[1,2,3,4].map(i=>{let box=el('strip','figure','','box');let img=el(box,'div');let desc=el(box,'figcaption');return {img,desc}});
-function refresh(){
-let gh=$('mode').selectedIndex===1;
-set('guide',gh?'Open a copy of the class definition. Follow each slider wire to the first component it reaches. Choose a new value within each slider’s range.':'Open the pattern in another tab. Record where each control appears in the interface. Choose one new value within each range. Enter the settings here and capture the images yourself.');
-for(let a of ['A','B'])fields[a+'wire'].previousSibling.textContent=gh?'First component':'Control location';
-set('advice',['A','B'].some(badValue)?'Choose a test value different from the original.':'Before moving either control, predict what will change.');
-let next=order.find(i=>!imageSrc(i)||stale(i));
-set('turn',!next?'All four previews recorded':(next===4?'Switch now · ':next===3?'Second operator · ':'First operator · ')+'Preview '+next);
-for(let i=1;i<=5;i++){
-let t=tiles[i],src=imageSrc(i),bad=i===5?src&&!photoValid():stale(i);
-t.root.classList.toggle('next',next===i);t.desc.textContent=i<5?label(i):'Preview '+(v('pick')||'—');
-preview(t.area,src,src?titles[i]:i===5?'Add a photo of the plot':'Add preview '+i);
-t.del.hidden=!src;t.verify.hidden=i===5||!bad;t.warning.textContent=bad?(i===5?'Selection changed. Replace the plot photo.':'Settings changed after capture. Replace or verify this image.'):'';
-if(i<5){let f=figures[i-1];preview(f.img,src,'Preview '+i);f.desc.textContent=i+' · '+label(i)+(bad?' · Verify image':'')}}
-let i=+v('pick');set('settings',i?'Preview '+i+' · '+label(i)+(stale(i)?' · Verify image in Step 2':''):'Choose a preview to see its settings.');
-set('pinhint',i&&i===+v('other')?'Choose a different preview for comparison.':d.mark?'Detail marked. Click again to move the circle.':'Click a detail or use the arrow keys.');
-detail($('pinarea'),true);detail($('finalview'),false);
-let queued=v('plotstate')==='Queued';$('forecast').hidden=!queued&&!v('forecast');$('paper').hidden=$('photo').hidden=queued;
-let m=missing();set('pending',m.length?'Still needed — '+m.join(', ')+'.':'All sections recorded. Check the PDF before submitting.')}
-function go(i,scroll=true){d.step=i;els('section').forEach((s,j)=>{s.hidden=i!==j;nav[j].setAttribute('aria-current',i===j?'step':'false')});$('prev').disabled=i===0;$('next').hidden=i===4;set('count','Step '+(i+1)+' / 5');if(i<4)set('next',stages[i+1]+' →');refresh();if(scroll){window.scrollTo(0,0);save()}}
-$('next').onclick=()=>go(d.step+1);$('prev').onclick=()=>go(d.step-1);$('addnames').onclick=()=>{$('details').open=true;fields.name.focus()};
-
-
-function download(blob,name){let a=el(document.body,'a');a.href=URL.createObjectURL(blob);a.download='Week-6-'+name;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-function save(){if(!db){set('status','Use Save draft to keep your work');return}
-try{let tx=db.transaction('draft','readwrite');tx.objectStore('draft').put(d,'current');tx.oncomplete=()=>set('status','Saved in this browser');tx.onabort=()=>set('status','Storage full · Use Save draft')}catch{set('status','Use Save draft to keep your work')}}
-function restore(data){
-if(!data||data.version!==blank().version||!data.fields||!data.shots||!Number.isInteger(data.step)||!stages[data.step]||Object.values(data.shots).some(s=>!/^data:image\/(jpeg|png);base64,/.test(s.src)))throw Error('Invalid draft');
-d=data;for(let [k,n] of Object.entries(fields)){if(n.type==='checkbox')n.checked=!!d.fields[k];else if(n.tagName==='SELECT'){n.selectedIndex=0;if(d.fields[k]!=null)n.value=d.fields[k]}else n.value=d.fields[k]??''}go(d.step,false)}
-$('save').onclick=$('backup').onclick=()=>download(new Blob([JSON.stringify(d)],{type:'application/json'}),'draft.json');
-$('load').onclick=()=>$('json').click();$('json').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f||!confirm('Replace the current worksheet with this draft?'))return;try{restore(JSON.parse(await f.text()));save()}catch{msg('Choose a Week 6 draft JSON file.')}};
-$('clear').onclick=()=>{if(confirm('Clear all names, text and images from this browser’s Week 6 worksheet?')){restore(blank());save();$('details').open=false}};
-go(0,false);
-try{let r=indexedDB.open('machine-drawing-week6',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>{db=r.result;let q=db.transaction('draft').objectStore('draft').get('current');q.onsuccess=()=>{if(q.result)restore(q.result);set('status',q.result?'Draft restored':'Autosave on')}};r.onerror=()=>save()}catch{save()}
-function paint(c,im,x,y,w,h,mark){
-let ctx=c.getContext('2d'),r=Math.min(w/im.naturalWidth,h/im.naturalHeight),a=im.naturalWidth*r,b=im.naturalHeight*r;let l=x+(w-a)/2,t=y+(h-b)/2;ctx.drawImage(im,l,t,a,b);
-if(mark){ctx.beginPath();ctx.arc(l+mark[0]*a,t+mark[1]*b,.045*a,0,2*Math.PI);ctx.strokeStyle='white';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle='#dc4816';ctx.lineWidth=6;ctx.stroke()}}
-$('png2').onclick=$('png').onclick=async()=>{
-if(order.some(i=>!imageSrc(i)||stale(i)))return msg('Add and verify all four images in Step 2 first.');
-let c=document.createElement('canvas');c.width=2400;c.height=2000;let ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,2400,2000);ctx.fillStyle='#204fc0';ctx.font='54px Georgia';ctx.fillText('Book of Shapes   /   '+v('source'),65,80,2240);ctx.font='32px sans-serif';ctx.fillText(v('name')+'   '+v('partner'),65,138,2240);
-for(let i=1;i<=4;i++){let x=65+((i-1)%2)*1180,y=185+(i>2?910:0);paint(c,await getImage(imageSrc(i)),x,y,1080,770);ctx.fillText(i+'   '+titles[i]+'   /   '+label(i),x,y+820,1070)}
-c.toBlob(b=>download(b,'previews.png'))};
-function report(){
-let r=$('report');r.replaceChildren();let page;
-function head(t){page=el(r,'article');el(page,'div','Week 06   /   Book of Shapes   /   '+(missing().length?'Draft   /   ':'')+[v('name'),v('partner')].join('  +  '),'eyebrow');el(page,'h2',t)}
-function ans(title,value){let div=el(page,'div','','ans');el(div,'b',title+'   ');el(div,'span',value||'—')}
-function fig(p,i,title,marked=false){let f=el(p,'figure');let src=imageSrc(i);if(src){let im=el(f,'img');im.src=src;
-if(marked&&d.mark){let original=tiles[i].area.querySelector('img');if(original?.naturalWidth){let c=document.createElement('canvas');c.width=1250;c.height=1150;paint(c,original,0,0,1250,1150,d.mark);im.src=c.toDataURL()}}}
-el(f,'figcaption',title+(src?'':' · Missing image'))}
-head('Adjusting parameters in Book of Shapes');ans(v('mode'),v('source'));
-for(let a of ['A','B']){ans(a+' · '+v(a),v(a+'0')+' → '+v(a+'1')+'   /   '+($('mode').selectedIndex?'First component':'Control location')+' — '+v(a+'wire'));ans('Prediction for '+a,v(a+'pred'))}
-el(page,'h3','Four variations');let grid=el(page,'div','','two');for(let i=1;i<=4;i++)fig(grid,i,i+' · '+titles[i]+' · '+label(i)+(stale(i)?' · Verify settings':''));
-head('Explain what changed');for(let [k,t] of [['c12','1 and 2 · Effect of A'],['c34','3 and 4 · Effect of A'],['cB','1 and 3, 2 and 4 · Effect of B and prediction'],['rule','Shared rule']])ans(t,v(k));
-el(page,'h3','Choose and plot one drawing');ans('Visual goal',v('goal'));ans('Preview '+(v('pick')||'—')+' over '+(v('other')||'—'),v('why'));ans('Final settings',v('pick')?label(+v('pick')):'');ans('Dimensions',(v('width')||'—')+' × '+(v('height')||'—')+' mm');ans('Toolpath',checks.map((s,i)=>(fields['ok'+i].checked?'✓ ':'Unchecked — ')+s).join('\n'));
-head('Compare screen and paper');let imgs=el(page,'div','','two');fig(imgs,+v('pick'),'Preview '+(v('pick')||'—')+(d.mark?' · Circled detail':' · No detail marked'),true);
-if(v('plotstate')==='Plotted')fig(imgs,5,'Pen plot '+(v('pick')||'—')+(photoValid()?'':' · Verify photo'));else el(imgs,'p','Plot queued');
-el(page,'h3','Observations');ans('On screen',v('screen'));if(v('forecast'))ans('Prediction while queued',v('forecast'));ans('On paper',v('plotstate')==='Plotted'?v('paper'):'Pending');ans('Next adjustment and reason',v('adjust'));if(missing().length)ans('Still needed',missing().join(', '))}
-window.onbeforeprint=()=>{if(!$('report').childElementCount)report()};window.onafterprint=()=>$('report').replaceChildren();
-$('finish').onclick=$('pdf').onclick=async()=>{if(missing().length&&!confirm('This PDF will be marked as a draft. Still needed — '+missing().join(', ')+'. Print anyway?'))return;report();await Promise.all(els('#report img').map(im=>im.decode().catch(()=>{})));window.print();$('report').replaceChildren()};
-</script></body></html>
-
+ const rows=[
+  [['p1','p2','caseTitle','aName','aMin','aMax','aStart','bName','bMin','bMax','bStart','description'],['img1']],
+  [['aTest','bTest','obs2','obs3','obs4'],['img2','img3','img4']],
+  [['prefer','compare','why','title','aFinal','bFinal'],['final']],
+  [['width','height','pen','change','next'],['photo']]
+ ];
+ const words=['partner names, pattern, parameters and Preview 1','test values, preview images and observations','comparison, final settings and circled detail','plot dimensions, pen, photo and reflections'];
+ return rows.flatMap(([fs,im],i)=>fs.some(k=>!val(k))||im.some(k=>!images[k])||i===2&&!mark?['0'+(i+1)+' · Check '+words[i]+'.']:[]);
+}
+async function makePDF(){
+ if(working||busy)return toast('Please wait for the current operation to finish.');
+ const warnings=[...missing(),...checkValues()];
+ if(warnings.length&&!await confirmBox('Download a draft PDF?',warnings.join('\n')+'\n\nYou can return to the worksheet and complete it later.','Download draft'))return;
+ working=true;const buttons=[$('nextStep'),document.querySelector('.pdf')];
+ buttons.forEach(b=>b.disabled=true);toast('Preparing four A4 pages…');
+ try{
+  const blob=await window.makeWorkshopPDF(getData());download(blob,filename()+(warnings.length?'-draft':'')+'.pdf');
+  toast(warnings.length?'Draft PDF created. Your worksheet remains editable.':'PDF created. Submit one copy per pair on Canvas.');
+ }catch(e){if(await confirmBox('Use the print dialog?','PDF download was unavailable. Choose “Save as PDF” in your browser’s print dialog.','Print worksheet'))window.print()}
+ finally{working=false;buttons.forEach(b=>b.disabled=false)}
+}
+document.querySelector('.pdf').onclick=makePDF;
+function paper(){
+ const out=$('paper');out.replaceChildren();
+ function page(n,name){
+  let a=E('article');a.append(E('p','Creative Coding   /   WEEK 06      ·      Book of Shapes     /     0'+n),E('h2',name),E('p','Partners    '+(val('p1')||'__________________')+'    ·    '+(val('p2')||'__________________')),E('p','Pattern    '+(val('caseTitle')||'__________________')));out.append(a);return a
+ }
+ const p=(a,label,text)=>{let x=E('p');x.append(E('b',label+'   '),text||'_________________________');a.append(x)};
+ const fig=(a,k)=>{if(images[k])a.append(picture(k,k,false,true));else{let blank=E('div');blank.className='blank';a.append(blank)}};
+ let a=page(1,'Describe one pattern');a.append(E('h3','Parameters'));
+ let tb=E('table');[['ID','Slider name','Min','Start','Max','Test'],...codes.map(k=>[k.toUpperCase(),...['Name','Min','Start','Max','Test'].map(t=>val(k+t))])].forEach((row,i)=>{const tr=tb.insertRow();row.forEach(s=>tr.append(E(i?'td':'th',s)))});a.append(tb);
+ p(a,'What repeats, and how?',val('description'));a.append(E('h3','Radial Spokes · Nikolaj Sokolowski'));
+ const eg=$('spokes').cloneNode(true);eg.removeAttribute('id');eg.style='width:58mm;color:#174fc5';a.append(eg,E('p','Spoke count n = '+val('count')+'       Outer radius R = '+val('radius')));
+ a=page(2,'Exchange and execute');let g=E('div');g.className='figures';a.append(g);
+ for(let i=1;i<=4;i++){let b=E('div');b.append(E('h3','Preview '+i),E('p',setting(i)));fig(b,'img'+i);if(i>1)p(b,'Change',val('obs'+i));g.append(b)}
+ a=page(3,'Choose and refine');p(a,'Preferred preview',val('prefer'));p(a,'Compared with',val('compare'));p(a,'Why?',val('why'));p(a,'Drawing',val('title'));
+ codes.forEach(k=>p(a,'Final '+varName(k),val(k+'Final')));fig(a,'final');
+ a=page(4,'Plot and compare');p(a,'Drawing',val('title'));p(a,'Width × height (mm)',(val('width')||'—')+' × '+(val('height')||'—'));p(a,'Pen',val('pen'));fig(a,'photo');p(a,'How did the circled detail change?',val('change'));p(a,'What would you adjust?',val('next'));drawMark()
+}
+$('print').onclick=()=>{paper();window.print()};window.addEventListener('beforeprint',paper);window.addEventListener('afterprint',()=>$('paper').replaceChildren());
+restore();
+})();
+</script>
+</body></html>
