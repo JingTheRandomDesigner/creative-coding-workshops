@@ -26,7 +26,7 @@ In pairs, choose a pattern from [Book of Shapes](https://bookofshapes.com/) and 
 
 [Open the Week 8 worksheet](https://jingtherandomdesigner.github.io/creative-coding-workshops/week8/)
 
-Work in pairs to test a soft-tip pen and build a stroke library. Design a rule for varying line weight, plot one A5 drawing and compare it with your digital preview. Use **Reflect → Download PDF** to submit one worksheet per pair on Canvas.
+Work in pairs to test a soft-tip pen and build a stroke library. Design a rule for varying line weight, plot one portrait A4 drawing on the BtWriter and compare it with your digital preview. Use **Reflect → Export PDF** to submit one worksheet per pair on Canvas.
 
 ## Week 11 — Order and variation
 
